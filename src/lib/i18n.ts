@@ -108,7 +108,7 @@ const ar = {
   backHome: "ارجع للرئيسية",
   loading: "بيحمّل…",
   close: "اقفل",
-  langToggle: "EN",
+  langToggle: "English",
 };
 
 export type Dict = typeof ar;
