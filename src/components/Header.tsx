@@ -82,11 +82,8 @@ export default function Header() {
           {navBtn("?cat=outfits", t.cat_outfits)}
         </nav>
         <Link href="/" className="logo header-logo" aria-label="Labbesni home">
-          <span className="logo-main">
-            {I.mark}
-            <span>لبسني<span className="logo-dot">.</span></span>
-          </span>
-          <small>LABBESNI</small>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="logo-img" src={theme === "dark" ? "/logo-dark.png" : "/logo-light.png"} alt="LBSNY لبّسني" />
         </Link>
         <div className="header-actions header-zone-end">
           <button className="icon-btn lang-btn" onClick={toggleLang} aria-label="language">{t.langToggle}</button>

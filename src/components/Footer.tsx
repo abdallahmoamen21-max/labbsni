@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useStore, WHATSAPP } from "@/lib/store";
 
 export default function Footer() {
-  const { t } = useStore();
+  const { t, theme } = useStore();
   return (
     <footer className="site-footer">
       <div className="footer-grid">
@@ -33,7 +33,8 @@ export default function Footer() {
         </div>
       </div>
       <div className="footer-brand">
-        <p className="logo light">لبسني<span className="logo-dot">.</span><small>LABBESNI</small></p>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="logo-img footer-logo-img" src={theme === "dark" ? "/logo-dark.png" : "/logo-light.png"} alt="LBSNY لبّسني" />
         <p className="muted-light">{t.footerAbout}</p>
       </div>
       <p className="copyright">© 2026 لبسني · Labbesni — {t.rights}</p>

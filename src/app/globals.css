@@ -383,3 +383,64 @@ html[dir="ltr"] .footer-links a:hover { transform: translateX(3px); }
 .acct-menu a, .acct-menu button { display: block; width: 100%; text-align: start; padding: 9px 12px; border-radius: 9px; font: inherit; font-size: .95rem; font-weight: 600; color: var(--ink); background: none; border: none; cursor: pointer; text-decoration: none; }
 .acct-menu a:hover, .acct-menu button:hover { background: var(--surface); }
 .acct-menu .acct-logout { color: #d33; border-top: 1px solid var(--line); border-radius: 0 0 9px 9px; margin-top: 4px; }
+
+/* ===== Hero v2 — LORA-style dark hero with photo collage ===== */
+.logo-img { height: 42px; width: auto; display: block; }
+.footer-logo-img { height: 52px; margin-bottom: 10px; }
+.hero {
+  background: linear-gradient(155deg, #1b1038 0%, #120b26 55%, #0d0919 100%);
+  color: #fff; text-align: start; padding: 60px 20px 38px;
+}
+.hero-inner { max-width: 1180px; }
+.hero-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 44px; align-items: center; }
+.hero-kicker {
+  background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.22); color: #fff;
+  display: inline-flex; align-items: center; gap: 8px;
+}
+.kicker-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent-grad); display: inline-block; }
+.hero-title { background: none; -webkit-background-clip: initial; background-clip: initial; color: #fff; font-size: clamp(2.4rem, 5.4vw, 4.4rem); line-height: 1.16; margin-bottom: 16px; }
+.hero-sub { color: rgba(255,255,255,.72); margin: 0 0 24px; max-width: 540px; font-size: 1.08rem; line-height: 1.9; }
+.hero-cta { justify-content: flex-start; margin-bottom: 0; }
+.btn-ghost-light {
+  background: transparent; color: #fff; border: 1.5px solid rgba(255,255,255,.45); border-radius: 999px;
+  padding: 11px 24px; font-weight: 800; font: inherit; cursor: pointer; transition: transform .2s, border-color .2s, background .2s;
+}
+.btn-ghost-light:hover { transform: translateY(-2px); border-color: #fff; background: rgba(255,255,255,.08); }
+.hero-search {
+  display: flex; align-items: center; gap: 8px; margin-top: 22px; max-width: 560px;
+  background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.18); border-radius: 999px; padding: 6px;
+}
+.hero-search input {
+  flex: 1; width: auto; background: transparent; border: 0; box-shadow: none; color: #fff;
+  padding: 10px 16px; font-size: 1rem; outline: none; border-radius: 999px;
+}
+.hero-search input::placeholder { color: rgba(255,255,255,.45); }
+.hero-search input:focus { transform: none; border: 0; }
+.hero-search-btn { padding: 10px 24px; white-space: nowrap; }
+.hero-collage { position: relative; height: 480px; }
+.hc-card {
+  position: absolute; border-radius: 22px; overflow: hidden;
+  box-shadow: 0 24px 50px rgba(0,0,0,.45); border: 1px solid rgba(255,255,255,.14); background: #241743;
+}
+.hc-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.hc-a { width: 55%; height: 62%; top: 0; inset-inline-start: 0; transform: rotate(-6deg); }
+.hc-b { width: 50%; height: 58%; top: 5%; inset-inline-end: 0; transform: rotate(5deg); }
+.hc-front { width: 57%; height: 66%; bottom: 0; inset-inline-start: 17%; transform: rotate(-2deg); z-index: 2; }
+.hc-caption {
+  position: absolute; bottom: 0; inset-inline: 0; padding: 36px 16px 13px;
+  background: linear-gradient(transparent, rgba(10,6,20,.88) 45%); color: #fff;
+  display: flex; justify-content: space-between; align-items: flex-end; gap: 10px;
+}
+.hc-caption strong { font-size: .98rem; line-height: 1.5; }
+.hc-price { background: var(--accent-grad); color: #fff; font-weight: 800; padding: 3px 12px; border-radius: 999px; white-space: nowrap; font-size: .92rem; }
+.hero-trust {
+  display: flex; gap: 12px 38px; flex-wrap: wrap; margin-top: 46px; padding-top: 22px;
+  border-top: 1px solid rgba(255,255,255,.12);
+}
+.hero-trust p { margin: 0; color: rgba(255,255,255,.62); font-size: .96rem; }
+.hero-trust strong { color: #fff; }
+@media (max-width: 920px) {
+  .hero-grid { grid-template-columns: 1fr; gap: 30px; }
+  .hero-collage { height: 360px; max-width: 520px; }
+  .hero { padding-top: 44px; }
+}
