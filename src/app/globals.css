@@ -376,13 +376,13 @@ html[dir="ltr"] .footer-links a:hover { transform: translateX(3px); }
 
 /* ===== Account pill + dropdown (header) ===== */
 .acct-wrap { position: relative; }
-.acct-pill { display: inline-flex; align-items: center; gap: 7px; border: 1.5px solid var(--ink); background: var(--card); color: var(--ink); border-radius: 999px; padding: 6px 14px; font: inherit; font-weight: 700; font-size: .92rem; cursor: pointer; }
+.acct-pill { display: inline-flex; align-items: center; gap: 7px; border: 1.5px solid var(--text); background: var(--surface); color: var(--text); border-radius: 999px; padding: 6px 14px; font: inherit; font-weight: 700; font-size: .92rem; cursor: pointer; }
 .acct-pill svg { width: 19px; height: 19px; }
-.acct-pill:hover { background: var(--ink); color: var(--bg); }
-.acct-menu { position: absolute; top: calc(100% + 8px); inset-inline-end: 0; min-width: 190px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 18px 40px rgba(0,0,0,.18); padding: 6px; z-index: 80; display: flex; flex-direction: column; }
-.acct-menu a, .acct-menu button { display: block; width: 100%; text-align: start; padding: 9px 12px; border-radius: 9px; font: inherit; font-size: .95rem; font-weight: 600; color: var(--ink); background: none; border: none; cursor: pointer; text-decoration: none; }
-.acct-menu a:hover, .acct-menu button:hover { background: var(--surface); }
-.acct-menu .acct-logout { color: #d33; border-top: 1px solid var(--line); border-radius: 0 0 9px 9px; margin-top: 4px; }
+.acct-pill:hover { background: var(--text); color: var(--bg); }
+.acct-menu { position: absolute; top: calc(100% + 8px); inset-inline-end: 0; min-width: 190px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 18px 40px rgba(0,0,0,.18); padding: 6px; z-index: 80; display: flex; flex-direction: column; }
+.acct-menu a, .acct-menu button { display: block; width: 100%; text-align: start; padding: 9px 12px; border-radius: 9px; font: inherit; font-size: .95rem; font-weight: 600; color: var(--text); background: none; border: none; cursor: pointer; text-decoration: none; }
+.acct-menu a:hover, .acct-menu button:hover { background: var(--surface-2); }
+.acct-menu .acct-logout { color: #e5484d; border-top: 1px solid var(--border); border-radius: 0 0 9px 9px; margin-top: 4px; }
 
 /* ===== Hero v2 — LORA-style dark hero with photo collage ===== */
 .logo-img { height: 42px; width: auto; display: block; }
