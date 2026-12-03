@@ -35,7 +35,7 @@ export async function POST(req: Request) {
   }
 
   const connected = sheetsConfigured();
-  const products = await fetchProductsFromSheet();
+  const products = await fetchProductsFromSheet(true);
   const orders = connected ? await fetchOrdersFromSheet() : [];
   const customers = connected ? await fetchCustomersFromSheet() : [];
 
@@ -122,11 +122,19 @@ export async function POST(req: Request) {
       name_ar: p.name_ar,
       name_en: p.name_en,
       category: p.category,
+      gender: p.gender,
       tier: p.tier,
       price_egp: p.price_egp,
+      old_price_egp: p.old_price_egp,
+      sizes: p.sizes,
+      colors: p.colors,
+      image_url: p.image_url,
+      description_ar: p.description_ar,
+      description_en: p.description_en,
       cost_egp: p.cost_egp,
       stock_qty: p.stock_qty,
       orders_count: p.orders_count,
+      active: p.active,
     })),
     customers: custStats,
     whatsapp: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "",

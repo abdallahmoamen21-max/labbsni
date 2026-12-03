@@ -61,10 +61,11 @@ async function getAccessToken(): Promise<string> {
 let productsCache: { at: number; items: Product[] } | null = null;
 const PRODUCTS_TTL = 60_000;
 
-function rowToProduct(r: string[]): Product | null {
+function rowToProduct(r: string[], includeInactive = false): Product | null {
   const [code, name_ar, name_en, category, gender, tier, price, old, sizes, colors, img, dAr, dEn, orders, active, cost, stock] = r;
   if (!code || !name_ar) return null;
-  if ((active || "TRUE").toUpperCase() !== "TRUE") return null;
+  const isActive = (active || "TRUE").toUpperCase() === "TRUE";
+  if (!isActive && !includeInactive) return null;
   return {
     code,
     name_ar,
@@ -80,15 +81,15 @@ function rowToProduct(r: string[]): Product | null {
     description_ar: dAr || "",
     description_en: dEn || "",
     orders_count: Number(orders) || 0,
-    active: true,
+    active: isActive,
     cost_egp: Number(cost) || 0,
     stock_qty: stock === undefined || stock === "" ? null : Number(stock),
   };
 }
 
-export async function fetchProductsFromSheet(): Promise<Product[]> {
-  if (!sheetsConfigured()) return SEED_PRODUCTS;
-  if (productsCache && Date.now() - productsCache.at < PRODUCTS_TTL) return productsCache.items;
+export async function fetchProductsFromSheet(includeInactive = false): Promise<Product[]> {
+  if (!sheetsConfigured()) return includeInactive ? SEED_PRODUCTS : SEED_PRODUCTS.filter((p) => p.active);
+  if (!includeInactive && productsCache && Date.now() - productsCache.at < PRODUCTS_TTL) return productsCache.items;
   try {
     const token = await getAccessToken();
     const range = encodeURIComponent("Products!A2:Q500");
@@ -98,12 +99,12 @@ export async function fetchProductsFromSheet(): Promise<Product[]> {
     );
     if (!res.ok) throw new Error("sheet read failed");
     const data = (await res.json()) as { values?: string[][] };
-    const items = (data.values || []).map(rowToProduct).filter((p): p is Product => p !== null);
-    if (items.length === 0) return SEED_PRODUCTS;
-    productsCache = { at: Date.now(), items };
+    const items = (data.values || []).map((r) => rowToProduct(r, includeInactive)).filter((p): p is Product => p !== null);
+    if (items.length === 0) return includeInactive ? SEED_PRODUCTS : SEED_PRODUCTS.filter((p) => p.active);
+    if (!includeInactive) productsCache = { at: Date.now(), items };
     return items;
   } catch {
-    return SEED_PRODUCTS; // graceful fallback — store never goes down
+    return includeInactive ? SEED_PRODUCTS : SEED_PRODUCTS.filter((p) => p.active); // graceful fallback — store never goes down
   }
 }
 
@@ -237,6 +238,103 @@ export async function appendCustomerToSheet(row: (string | number)[]): Promise<b
       }
     );
     return res.ok;
+  } catch {
+    return false;
+  }
+}
+
+/* ---------- Admin product writes (Products tab A:Q) ---------- */
+
+function productToRow(p: Product): (string | number)[] {
+  return [
+    p.code, p.name_ar, p.name_en, p.category, p.gender, p.tier,
+    p.price_egp, p.old_price_egp ?? "", p.sizes.join("|"), p.colors.join("|"),
+    p.image_url, p.description_ar, p.description_en, p.orders_count,
+    p.active ? "TRUE" : "FALSE", p.cost_egp, p.stock_qty ?? "",
+  ];
+}
+
+async function putSheetValues(range: string, values: (string | number)[][]): Promise<boolean> {
+  const token = await getAccessToken();
+  const res = await fetch(
+    `https://sheets.googleapis.com/v4/spreadsheets/${SHEETS_ID}/values/${encodeURIComponent(range)}?valueInputOption=RAW`,
+    {
+      method: "PUT",
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ values }),
+    }
+  );
+  return res.ok;
+}
+
+/** Raw Products rows (A2:Q) — used by admin writes to locate a product. */
+async function fetchRawProductRows(): Promise<string[][]> {
+  return fetchSheetValues("Products!A2:Q1000");
+}
+
+/** Create or fully update a product row, matched by code. */
+export async function upsertProductInSheet(p: Product): Promise<boolean> {
+  if (!sheetsConfigured()) return false;
+  try {
+    const rows = await fetchRawProductRows();
+    const idx = rows.findIndex((r) => r[0] === p.code);
+    if (idx >= 0) { const ok = await putSheetValues(`Products!A${idx + 2}:Q${idx + 2}`, [productToRow(p)]); if (ok) productsCache = null; return ok; }
+    const token = await getAccessToken();
+    const range = encodeURIComponent("Products!A:Q");
+    const res = await fetch(
+      `https://sheets.googleapis.com/v4/spreadsheets/${SHEETS_ID}/values/${range}:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`,
+      {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ values: [productToRow(p)] }),
+      }
+    );
+    if (res.ok) productsCache = null;
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
+/** Update only the stock quantity (column Q) of one product. */
+export async function setProductStockInSheet(code: string, qty: number | null): Promise<boolean> {
+  if (!sheetsConfigured()) return false;
+  try {
+    const rows = await fetchRawProductRows();
+    const idx = rows.findIndex((r) => r[0] === code);
+    if (idx < 0) return false;
+    const ok = await putSheetValues(`Products!Q${idx + 2}`, [[qty === null ? "" : qty]]); if (ok) productsCache = null; return ok;
+  } catch {
+    return false;
+  }
+}
+
+/** Update only the visibility flag (column O) of one product. */
+export async function setProductActiveInSheet(code: string, active: boolean): Promise<boolean> {
+  if (!sheetsConfigured()) return false;
+  try {
+    const rows = await fetchRawProductRows();
+    const idx = rows.findIndex((r) => r[0] === code);
+    if (idx < 0) return false;
+    const ok = await putSheetValues(`Products!O${idx + 2}`, [[active ? "TRUE" : "FALSE"]]); if (ok) productsCache = null; return ok;
+  } catch {
+    return false;
+  }
+}
+
+/** Delete a product by rewriting the data range without its row. */
+export async function deleteProductFromSheet(code: string): Promise<boolean> {
+  if (!sheetsConfigured()) return false;
+  try {
+    const rows = await fetchRawProductRows();
+    const kept = rows.filter((r) => r[0] && r[0] !== code);
+    if (kept.length === rows.filter((r) => r[0]).length) return false;
+    const ok = await putSheetValues(`Products!A2:Q${kept.length + 1}`, kept);
+    if (!ok) return false;
+    // clear the now-duplicated trailing row
+    await putSheetValues(`Products!A${kept.length + 2}:Q${kept.length + 2}`, [Array(17).fill("")]);
+    productsCache = null;
+    return true;
   } catch {
     return false;
   }
