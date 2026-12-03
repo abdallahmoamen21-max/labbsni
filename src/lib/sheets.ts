@@ -62,7 +62,7 @@ let productsCache: { at: number; items: Product[] } | null = null;
 const PRODUCTS_TTL = 60_000;
 
 function rowToProduct(r: string[]): Product | null {
-  const [code, name_ar, name_en, category, gender, tier, price, old, sizes, colors, img, dAr, dEn, orders, active] = r;
+  const [code, name_ar, name_en, category, gender, tier, price, old, sizes, colors, img, dAr, dEn, orders, active, cost, stock] = r;
   if (!code || !name_ar) return null;
   if ((active || "TRUE").toUpperCase() !== "TRUE") return null;
   return {
@@ -81,6 +81,8 @@ function rowToProduct(r: string[]): Product | null {
     description_en: dEn || "",
     orders_count: Number(orders) || 0,
     active: true,
+    cost_egp: Number(cost) || 0,
+    stock_qty: stock === undefined || stock === "" ? null : Number(stock),
   };
 }
 
@@ -89,7 +91,7 @@ export async function fetchProductsFromSheet(): Promise<Product[]> {
   if (productsCache && Date.now() - productsCache.at < PRODUCTS_TTL) return productsCache.items;
   try {
     const token = await getAccessToken();
-    const range = encodeURIComponent("Products!A2:O500");
+    const range = encodeURIComponent("Products!A2:Q500");
     const res = await fetch(
       `https://sheets.googleapis.com/v4/spreadsheets/${SHEETS_ID}/values/${range}`,
       { headers: { Authorization: `Bearer ${token}` } }
@@ -112,6 +114,120 @@ export async function appendOrderToSheet(row: (string | number)[]): Promise<bool
   try {
     const token = await getAccessToken();
     const range = encodeURIComponent("Orders!A:L");
+    const res = await fetch(
+      `https://sheets.googleapis.com/v4/spreadsheets/${SHEETS_ID}/values/${range}:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`,
+      {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ values: [row] }),
+      }
+    );
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
+async function fetchSheetValues(range: string): Promise<string[][]> {
+  if (!sheetsConfigured()) return [];
+  const token = await getAccessToken();
+  const res = await fetch(
+    `https://sheets.googleapis.com/v4/spreadsheets/${SHEETS_ID}/values/${encodeURIComponent(range)}`,
+    { headers: { Authorization: `Bearer ${token}` } }
+  );
+  if (!res.ok) throw new Error("sheet read failed");
+  const data = (await res.json()) as { values?: string[][] };
+  return data.values || [];
+}
+
+export interface OrderItemLite {
+  code: string;
+  qty: number;
+  price: number;
+}
+
+export interface OrderRow {
+  id: string;
+  date: string;
+  name: string;
+  mobile: string;
+  governorate: string;
+  total: number;
+  status: string;
+  items: OrderItemLite[];
+}
+
+/** Orders tab rows: [id, date, name, mobile, whatsapp_same, governorate,
+ *  city, address, notes, items_json, total_egp, status]. Empty when the
+ *  Sheets connection is not configured. */
+export async function fetchOrdersFromSheet(): Promise<OrderRow[]> {
+  if (!sheetsConfigured()) return [];
+  try {
+    const rows = await fetchSheetValues("Orders!A2:L1000");
+    return rows
+      .filter((r) => r[0])
+      .map((r) => {
+        let items: OrderItemLite[] = [];
+        try {
+          const parsed = JSON.parse(r[9] || "[]") as { code?: string; qty?: number; price?: number }[];
+          if (Array.isArray(parsed)) {
+            items = parsed.map((i) => ({ code: String(i.code || ""), qty: Number(i.qty) || 0, price: Number(i.price) || 0 }));
+          }
+        } catch { /* keep empty */ }
+        return {
+          id: r[0] || "",
+          date: r[1] || "",
+          name: r[2] || "",
+          mobile: r[3] || "",
+          governorate: r[5] || "",
+          total: Number(r[10]) || 0,
+          status: r[11] || "",
+          items,
+        };
+      });
+  } catch {
+    return [];
+  }
+}
+
+/** Customers tab row count (header excluded). 0 when not configured. */
+export async function fetchCustomersCount(): Promise<number> {
+  if (!sheetsConfigured()) return 0;
+  try {
+    const rows = await fetchSheetValues("Customers!A2:A1000");
+    return rows.filter((r) => r[0]).length;
+  } catch {
+    return 0;
+  }
+}
+
+export interface CustomerRow {
+  createdAt: string;
+  name: string;
+  email: string;
+  mobile: string;
+}
+
+/** Customers tab: [customer_id, created_at, name, email, mobile,
+ *  password_hash, orders_count] — the hash is NEVER returned. */
+export async function fetchCustomersFromSheet(): Promise<CustomerRow[]> {
+  if (!sheetsConfigured()) return [];
+  try {
+    const rows = await fetchSheetValues("Customers!A2:G1000");
+    return rows
+      .filter((r) => r[0])
+      .map((r) => ({ createdAt: r[1] || "", name: r[2] || "", email: r[3] || "", mobile: r[4] || "" }));
+  } catch {
+    return [];
+  }
+}
+
+/** Append a newly registered customer. No-op (false) when not configured. */
+export async function appendCustomerToSheet(row: (string | number)[]): Promise<boolean> {
+  if (!sheetsConfigured()) return false;
+  try {
+    const token = await getAccessToken();
+    const range = encodeURIComponent("Customers!A:G");
     const res = await fetch(
       `https://sheets.googleapis.com/v4/spreadsheets/${SHEETS_ID}/values/${range}:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`,
       {

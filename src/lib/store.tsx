@@ -225,6 +225,12 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         const users = load<User[]>("labbesni.users", []);
         save("labbesni.users", [...users, u]);
         save("labbesni.session", { email: u.email });
+        // Record the customer in the Sheets database (admin dashboard).
+        fetch("/api/customers", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name: u.name, email: u.email, mobile: u.mobile, passwordHash: u.passwordHash }),
+        }).catch(() => {});
         const { passwordHash: _ph, ...pub } = u;
         void _ph;
         setUser(pub);

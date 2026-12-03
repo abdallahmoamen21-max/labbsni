@@ -18,6 +18,8 @@ export interface Product {
   description_en: string;
   orders_count: number;
   active: boolean;
+  cost_egp: number;
+  stock_qty: number | null;
 }
 
 export interface CartItem {
