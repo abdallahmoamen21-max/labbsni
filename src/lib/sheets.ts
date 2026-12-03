@@ -432,3 +432,12 @@ export function isAdminEmail(email: string): boolean {
     .filter(Boolean);
   return list.includes(email.trim().toLowerCase());
 }
+
+/** Updates the last_login column for an existing customer (bridge only). */
+export async function touchCustomerLogin(email: string, atIso: string): Promise<boolean> {
+  if (bridgeConfigured()) {
+    const res = await bridgeCall<{ ok: boolean }>("touchLogin", { email, at: atIso });
+    return !!res?.ok;
+  }
+  return false;
+}

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { appendCustomerToSheet, fetchCustomersFromSheet, sheetsConfigured } from "@/lib/sheets";
+import { appendCustomerToSheet, fetchCustomersFromSheet, sheetsConfigured, touchCustomerLogin } from "@/lib/sheets";
 import { rateLimit, clientKey } from "@/lib/ratelimit";
 import { cleanStr, isEmail, sheetSafe } from "@/lib/validation";
 
@@ -35,17 +35,21 @@ export async function POST(req: Request) {
   if (sheetsConfigured()) {
     const existing = await fetchCustomersFromSheet();
     if (existing.some((c) => c.email.toLowerCase() === email)) {
+      // Existing account signing in: refresh its last_login in the Sheet.
+      await touchCustomerLogin(email, new Date().toISOString());
       return NextResponse.json({ ok: true, saved: false, exists: true });
     }
   }
+  // Customers tab columns: id, email, name, phone, pass_hash, created_at, last_login
+  const nowIso = new Date().toISOString();
   const saved = await appendCustomerToSheet([
     `CU-${Date.now().toString(36).toUpperCase()}`,
-    new Date().toISOString(),
-    sheetSafe(name),
     sheetSafe(email),
+    sheetSafe(name),
     sheetSafe(mobile),
     hash,
-    0,
+    nowIso,
+    nowIso,
   ]);
   return NextResponse.json({ ok: true, saved });
 }

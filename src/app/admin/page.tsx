@@ -21,7 +21,7 @@ const mobileOk = (v: string) => /^01[0-9]{9}$/.test(v.replace(/[\s-]/g, ""));
 
 interface OrderItemLite { code: string; qty: number; price: number }
 interface OrderRow { id: string; date: string; name: string; mobile: string; governorate: string; total: number; status: string; items: OrderItemLite[] }
-interface CustRow { createdAt: string; name: string; email: string; mobile: string; isAdmin: boolean; ordersCount: number; spent: number; lastOrder: { id: string; date: string; status: string } | null }
+interface CustRow { createdAt: string; lastLogin: string; name: string; email: string; mobile: string; isAdmin: boolean; ordersCount: number; spent: number; lastOrder: { id: string; date: string; status: string } | null }
 interface ProdRow { code: string; name_ar: string; name_en: string; category: string; gender: string; tier: string; price_egp: number; old_price_egp: number | null; sizes: string[]; colors: string[]; image_url: string; description_ar: string; description_en: string; cost_egp: number; stock_qty: number | null; orders_count: number; active: boolean }
 interface Stats {
   admin: boolean;
@@ -485,7 +485,7 @@ export default function AdminPage() {
                         <br /><span className="muted" dir="ltr">{c.mobile}</span>
                         <br /><a href={waLink(c.mobile)} target="_blank" rel="noreferrer" className="btn-ghost" style={{ display: "inline-block", marginTop: 6, padding: "3px 12px" }}>{t.waBtn}</a>
                       </td>
-                      <td style={td}>{fmtDate(c.createdAt)}</td>
+                      <td style={td}>{fmtDate(c.createdAt)}{c.lastLogin ? <><br /><span className="muted">{t.lastLogin}: {fmtDate(c.lastLogin)}</span></> : null}</td>
                       <td style={td}>{fmt(c.ordersCount)}</td>
                       <td style={td}>{fmt(c.spent)} {t.egp}</td>
                       <td style={td}>{c.lastOrder ? <><span dir="ltr">{c.lastOrder.id}</span><br /><span className="muted">{fmtDate(c.lastOrder.date)} · {c.lastOrder.status}</span></> : "—"}</td>
