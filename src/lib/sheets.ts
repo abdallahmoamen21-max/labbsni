@@ -268,10 +268,11 @@ export interface CustomerRow {
   name: string;
   email: string;
   mobile: string;
+  lastLogin: string;
 }
 
-/** Customers tab: [customer_id, created_at, name, email, mobile,
- *  password_hash, orders_count] — the hash is NEVER returned. */
+/** Customers tab: [id, email, name, phone, pass_hash, created_at,
+ *  last_login] — the hash is NEVER returned. */
 export async function fetchCustomersFromSheet(): Promise<CustomerRow[]> {
   if (!sheetsConfigured()) return [];
   try {
@@ -280,7 +281,7 @@ export async function fetchCustomersFromSheet(): Promise<CustomerRow[]> {
       : await fetchSheetValues("Customers!A2:G1000");
     return rows
       .filter((r) => r[0])
-      .map((r) => ({ createdAt: r[1] || "", name: r[2] || "", email: r[3] || "", mobile: r[4] || "" }));
+      .map((r) => ({ email: r[1] || "", name: r[2] || "", mobile: r[3] || "", createdAt: r[5] || "", lastLogin: r[6] || "" }));
   } catch {
     return [];
   }
