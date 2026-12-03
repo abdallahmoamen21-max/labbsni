@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useStore } from "@/lib/store";
 
 const I = {
@@ -26,10 +26,23 @@ const I = {
 };
 
 export default function Header() {
-  const { t, lang, toggleLang, theme, toggleTheme, cartCount, setCartOpen, user, isAdmin } = useStore();
+  const { t, lang, toggleLang, theme, toggleTheme, cartCount, setCartOpen, user, isAdmin, logout } = useStore();
   const router = useRouter();
   const pathname = usePathname();
   const [activeQs, setActiveQs] = useState("");
+
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => { setMenuOpen(false); }, [pathname]);
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onDoc = (e: MouseEvent) => { if (menuRef.current && !menuRef.current.contains(e.target as Node)) setMenuOpen(false); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setMenuOpen(false); };
+    document.addEventListener("mousedown", onDoc);
+    document.addEventListener("keydown", onKey);
+    return () => { document.removeEventListener("mousedown", onDoc); document.removeEventListener("keydown", onKey); };
+  }, [menuOpen]);
 
   useEffect(() => {
     setActiveQs(window.location.search);
@@ -78,15 +91,30 @@ export default function Header() {
         <div className="header-actions header-zone-end">
           <button className="icon-btn lang-btn" onClick={toggleLang} aria-label="language">{t.langToggle}</button>
           <button className="icon-btn" onClick={toggleTheme} aria-label="theme">{theme === "light" ? I.moon : I.sun}</button>
-          {user && isAdmin ? (
+          {user && isAdmin && (
             <Link href="/admin" className="icon-btn text-btn">
-              {I.user}
               <span>{t.dashLink}</span>
             </Link>
+          )}
+          {user ? (
+            <div className="acct-wrap" ref={menuRef}>
+              <button className="acct-pill" onClick={() => setMenuOpen((o) => !o)} aria-haspopup="menu" aria-expanded={menuOpen}>
+                <span>{user.name.split(" ")[0]}</span>
+                {I.user}
+              </button>
+              {menuOpen && (
+                <div className="acct-menu" role="menu">
+                  <Link href="/account" role="menuitem" onClick={() => setMenuOpen(false)}>{t.account}</Link>
+                  <Link href="/account" role="menuitem" onClick={() => setMenuOpen(false)}>{t.orders}</Link>
+                  {isAdmin && <Link href="/admin" role="menuitem" onClick={() => setMenuOpen(false)}>{t.dashLink}</Link>}
+                  <button role="menuitem" className="acct-logout" onClick={() => { setMenuOpen(false); logout(); }}>{t.logout}</button>
+                </div>
+              )}
+            </div>
           ) : (
             <Link href="/account" className="icon-btn text-btn">
               {I.user}
-              <span>{user ? user.name.split(" ")[0] : t.signIn}</span>
+              <span>{t.signIn}</span>
             </Link>
           )}
           <button
