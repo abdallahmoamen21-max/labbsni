@@ -1,7 +1,7 @@
 export type Lang = "ar" | "en";
 
 const ar = {
-  banner: "توصيل لكل المحافظات · مجاني فوق ١٬٥٠٠ ج.م",
+  banner: "توصيل لكل المحافظات · مجاني فوق ٢٬٠٠٠ ج.م",
   premium: "Premium",
   allProducts: "كل المنتجات",
   cat_tops: "علوي",
@@ -17,7 +17,7 @@ const ar = {
   shopBest: "تسوق الأكثر طلبًا",
   shopOutfits: "شوف الفساتين والأطقم",
   trust1Title: "توصيل لكل المحافظات",
-  trust1Sub: "ومجاني فوق ١٬٥٠٠ ج.م",
+  trust1Sub: "ومجاني فوق ٢٬٠٠٠ ج.م",
   trust2Title: "تأكيد على واتساب",
   trust2Sub: "بنكلمك قبل ما نشحن",
   trust3Title: "صور حقيقية",
@@ -83,6 +83,9 @@ const ar = {
   notes: "ملاحظات (اختياري)",
   whatsappSame: "واتساب على نفس الرقم",
   confirmOrder: "أكد الطلب وابعته على واتساب",
+  orderThanks: "شكرًا يا {name}، طلبك اتسجل",
+  waFallback: "لو واتساب ماتفتحش لوحده، دوس على الزرار وابعت الرسالة عشان نأكد طلبك.",
+  sendOnWa: "ابعت الطلب على واتساب",
   orderSummary: "ملخص الطلب",
   total: "الإجمالي",
   errName: "اكتب الاسم كامل",
@@ -186,7 +189,7 @@ const ar = {
 export type Dict = typeof ar;
 
 const en: Dict = {
-  banner: "Delivery to all governorates · Free over EGP 1,500",
+  banner: "Delivery to all governorates · Free over EGP 2,000",
   premium: "Premium",
   allProducts: "All Products",
   cat_tops: "Tops",
@@ -202,7 +205,7 @@ const en: Dict = {
   shopBest: "Shop best sellers",
   shopOutfits: "See dresses & sets",
   trust1Title: "Delivery to all governorates",
-  trust1Sub: "Free over EGP 1,500",
+  trust1Sub: "Free over EGP 2,000",
   trust2Title: "WhatsApp confirmation",
   trust2Sub: "We message you before shipping",
   trust3Title: "Real photos",
@@ -268,6 +271,9 @@ const en: Dict = {
   notes: "Notes (optional)",
   whatsappSame: "WhatsApp on the same number",
   confirmOrder: "Confirm order & send on WhatsApp",
+  orderThanks: "Thanks {name}, your order is registered",
+  waFallback: "If WhatsApp didn't open by itself, press the button and send the message so we can confirm your order.",
+  sendOnWa: "Send the order on WhatsApp",
   orderSummary: "Order summary",
   total: "Total",
   errName: "Please write your full name",

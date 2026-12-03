@@ -501,3 +501,8 @@ html[dir="ltr"] .footer-links a:hover { transform: translateX(3px); }
   .hero-cta { flex-wrap: nowrap; }
   .hero-cta .btn-primary, .hero-cta .btn-ghost-light { flex: 1 1 0; padding-inline: 10px; font-size: .96rem; white-space: nowrap; }
 }
+
+.order-id-pill {
+  display: inline-block; background: var(--surface-2); border: 1px solid var(--border);
+  border-radius: 999px; padding: 4px 16px; font-weight: 800; margin: 8px 0 2px;
+}

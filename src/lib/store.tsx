@@ -4,7 +4,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useR
 import type { CartItem, Product, User } from "./types";
 import { DICT, type Dict, type Lang } from "./i18n";
 
-export const FREE_OVER = Number(process.env.NEXT_PUBLIC_FREE_DELIVERY_OVER || 1500);
+export const FREE_OVER = Number(process.env.NEXT_PUBLIC_FREE_DELIVERY_OVER || 2000);
 export const WHATSAPP = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "201040496513";
 
 interface StoreCtx {

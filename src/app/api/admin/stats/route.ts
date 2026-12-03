@@ -138,6 +138,6 @@ export async function POST(req: Request) {
     })),
     customers: custStats,
     whatsapp: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "",
-    freeDeliveryOver: Number(process.env.NEXT_PUBLIC_FREE_DELIVERY_OVER || 1500),
+    freeDeliveryOver: Number(process.env.NEXT_PUBLIC_FREE_DELIVERY_OVER || 2000),
   });
 }

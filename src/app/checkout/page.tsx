@@ -21,6 +21,7 @@ export default function CheckoutPage() {
   const [err, setErr] = useState("");
   const [sending, setSending] = useState(false);
   const [done, setDone] = useState(false);
+  const [doneInfo, setDoneInfo] = useState<{ id: string; total: number; waUrl: string } | null>(null);
 
   useEffect(() => {
     if (user) {
@@ -34,8 +35,16 @@ export default function CheckoutPage() {
       <div className="page-wrap">
         <div className="panel success-box">
           <span className="big-emoji">🎉</span>
-          <h2>{t.orderSent}</h2>
-          <Link href="/" className="btn-primary" style={{ display: "inline-block", marginTop: 10 }}>{t.allProducts}</Link>
+          <h2>{t.orderThanks.replace("{name}", (user?.name || name).split(" ")[0])}</h2>
+          {doneInfo?.id && <p className="order-id-pill" dir="ltr">{doneInfo.id}</p>}
+          {doneInfo && <p style={{ margin: "6px 0 2px" }}>{t.total}: <strong>{fmtPrice(doneInfo.total, lang)}</strong></p>}
+          <p className="muted" style={{ maxWidth: 430, margin: "10px auto 16px" }}>{t.waFallback}</p>
+          <div style={{ display: "flex", gap: 10, justifyContent: "center", flexWrap: "wrap" }}>
+            {doneInfo?.waUrl && (
+              <a className="btn-primary" href={doneInfo.waUrl} target="_blank" rel="noopener noreferrer" style={{ display: "inline-block" }}>{t.sendOnWa}</a>
+            )}
+            <Link href="/account" className="btn-ghost" style={{ display: "inline-block" }}>{t.orders}</Link>
+          </div>
         </div>
       </div>
     );
@@ -92,21 +101,20 @@ export default function CheckoutPage() {
     setSending(false);
 
     const lines = [
-      lang === "ar" ? `طلب جديد من موقع لبسني${orderId ? ` (${orderId})` : ""}` : `New order from Labbesni${orderId ? ` (${orderId})` : ""}`,
-      "—",
+      lang === "ar" ? `طلب جديد${orderId ? ` ${orderId}` : ""}` : `New order${orderId ? ` ${orderId}` : ""}`,
       ...items.map(
-        (i) => `• ${i.name} (${i.code}) — ${t.size}: ${i.size} — ${i.color} × ${i.qty} = ${fmtPrice(i.price * i.qty, lang)}`
+        (i) => `• ${i.name} (${i.code}) — ${i.size} / ${i.color} × ${i.qty} = ${fmtPrice(i.price * i.qty, lang)}`
       ),
-      "—",
       `${t.total}: ${fmtPrice(subtotal, lang)}`,
+      "",
       `${t.name}: ${payload.customer_name}`,
       `${t.mobile}: ${payload.mobile}`,
-      `${t.governorate}: ${gov}`,
-      `${t.cityArea}: ${payload.city_area}`,
-      `${t.address}: ${payload.address}`,
+      `${t.address}: ${gov}، ${payload.city_area}، ${payload.address}`,
       ...(payload.notes ? [`${t.notes}: ${payload.notes}`] : []),
     ];
-    window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(lines.join("\n"))}`, "_blank", "noopener,noreferrer");
+    const waUrl = `https://api.whatsapp.com/send/?phone=${WHATSAPP}&text=${encodeURIComponent(lines.join("\n"))}&type=phone_number&app_absent=0`;
+    window.open(waUrl, "_blank", "noopener,noreferrer");
+    setDoneInfo({ id: orderId, total: subtotal, waUrl });
     clearCart();
     setDone(true);
   };
