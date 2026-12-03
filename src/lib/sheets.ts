@@ -16,8 +16,52 @@ const SHEETS_ID = process.env.GOOGLE_SHEETS_ID || "";
 const SA_EMAIL = process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL || "";
 const SA_KEY = (process.env.GOOGLE_PRIVATE_KEY || "").replace(/\\n/g, "\n");
 
+/** Apps Script bridge (alternative connection): a Web App deployed by the
+ *  store owner inside the Sheet itself. Used when SHEETS_BRIDGE_URL and
+ *  SHEETS_BRIDGE_SECRET are set — no Google Cloud service account needed. */
+const BRIDGE_URL = process.env.SHEETS_BRIDGE_URL || "";
+const BRIDGE_SECRET = process.env.SHEETS_BRIDGE_SECRET || "";
+
+export function bridgeConfigured(): boolean {
+  return Boolean(BRIDGE_URL && BRIDGE_SECRET);
+}
+
 export function sheetsConfigured(): boolean {
-  return Boolean(SHEETS_ID && SA_EMAIL && SA_KEY);
+  return Boolean((SHEETS_ID && SA_EMAIL && SA_KEY) || bridgeConfigured());
+}
+
+async function bridgeCall<T>(action: string, payload?: unknown): Promise<T | null> {
+  if (!bridgeConfigured()) return null;
+  try {
+    const res = await fetch(BRIDGE_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ secret: BRIDGE_SECRET, action, payload }),
+      redirect: "follow",
+    });
+    if (!res.ok) return null;
+    const data = (await res.json()) as { ok?: boolean; data?: T };
+    return data && data.ok ? (data.data as T) : null;
+  } catch {
+    return null;
+  }
+}
+
+async function bridgeAction(action: string, payload?: unknown): Promise<boolean> {
+  if (!bridgeConfigured()) return false;
+  try {
+    const res = await fetch(BRIDGE_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ secret: BRIDGE_SECRET, action, payload }),
+      redirect: "follow",
+    });
+    if (!res.ok) return false;
+    const data = (await res.json()) as { ok?: boolean };
+    return Boolean(data && data.ok);
+  } catch {
+    return false;
+  }
 }
 
 let tokenCache: { token: string; exp: number } | null = null;
@@ -89,6 +133,19 @@ function rowToProduct(r: string[], includeInactive = false): Product | null {
 
 export async function fetchProductsFromSheet(includeInactive = false): Promise<Product[]> {
   if (!sheetsConfigured()) return includeInactive ? SEED_PRODUCTS : SEED_PRODUCTS.filter((p) => p.active);
+  if (bridgeConfigured()) {
+    if (!includeInactive && productsCache && Date.now() - productsCache.at < PRODUCTS_TTL) return productsCache.items;
+    const rows = await bridgeCall<string[][]>("getProducts");
+    if (rows) {
+      const items = rows.map((r) => rowToProduct(r, includeInactive)).filter((p): p is Product => p !== null);
+      if (items.length > 0) {
+        if (!includeInactive) productsCache = { at: Date.now(), items };
+        return items;
+      }
+    }
+    if (!includeInactive && productsCache) return productsCache.items;
+    return includeInactive ? SEED_PRODUCTS : SEED_PRODUCTS.filter((p) => p.active);
+  }
   if (!includeInactive && productsCache && Date.now() - productsCache.at < PRODUCTS_TTL) return productsCache.items;
   try {
     const token = await getAccessToken();
@@ -112,6 +169,7 @@ export async function fetchProductsFromSheet(includeInactive = false): Promise<P
  *  false when Sheets is not configured (order still succeeds via WhatsApp). */
 export async function appendOrderToSheet(row: (string | number)[]): Promise<boolean> {
   if (!sheetsConfigured()) return false;
+  if (bridgeConfigured()) return bridgeAction("appendOrder", { row });
   try {
     const token = await getAccessToken();
     const range = encodeURIComponent("Orders!A:L");
@@ -164,7 +222,9 @@ export interface OrderRow {
 export async function fetchOrdersFromSheet(): Promise<OrderRow[]> {
   if (!sheetsConfigured()) return [];
   try {
-    const rows = await fetchSheetValues("Orders!A2:L1000");
+    const rows = bridgeConfigured()
+      ? (await bridgeCall<string[][]>("getOrders")) || []
+      : await fetchSheetValues("Orders!A2:L1000");
     return rows
       .filter((r) => r[0])
       .map((r) => {
@@ -194,6 +254,7 @@ export async function fetchOrdersFromSheet(): Promise<OrderRow[]> {
 /** Customers tab row count (header excluded). 0 when not configured. */
 export async function fetchCustomersCount(): Promise<number> {
   if (!sheetsConfigured()) return 0;
+  if (bridgeConfigured()) return (await fetchCustomersFromSheet()).length;
   try {
     const rows = await fetchSheetValues("Customers!A2:A1000");
     return rows.filter((r) => r[0]).length;
@@ -214,7 +275,9 @@ export interface CustomerRow {
 export async function fetchCustomersFromSheet(): Promise<CustomerRow[]> {
   if (!sheetsConfigured()) return [];
   try {
-    const rows = await fetchSheetValues("Customers!A2:G1000");
+    const rows = bridgeConfigured()
+      ? (await bridgeCall<string[][]>("getCustomers")) || []
+      : await fetchSheetValues("Customers!A2:G1000");
     return rows
       .filter((r) => r[0])
       .map((r) => ({ createdAt: r[1] || "", name: r[2] || "", email: r[3] || "", mobile: r[4] || "" }));
@@ -226,6 +289,7 @@ export async function fetchCustomersFromSheet(): Promise<CustomerRow[]> {
 /** Append a newly registered customer. No-op (false) when not configured. */
 export async function appendCustomerToSheet(row: (string | number)[]): Promise<boolean> {
   if (!sheetsConfigured()) return false;
+  if (bridgeConfigured()) return bridgeAction("appendCustomer", { row });
   try {
     const token = await getAccessToken();
     const range = encodeURIComponent("Customers!A:G");
@@ -275,6 +339,11 @@ async function fetchRawProductRows(): Promise<string[][]> {
 /** Create or fully update a product row, matched by code. */
 export async function upsertProductInSheet(p: Product): Promise<boolean> {
   if (!sheetsConfigured()) return false;
+  if (bridgeConfigured()) {
+    const ok = await bridgeAction("upsertProduct", { row: productToRow(p) });
+    if (ok) productsCache = null;
+    return ok;
+  }
   try {
     const rows = await fetchRawProductRows();
     const idx = rows.findIndex((r) => r[0] === p.code);
@@ -299,6 +368,11 @@ export async function upsertProductInSheet(p: Product): Promise<boolean> {
 /** Update only the stock quantity (column Q) of one product. */
 export async function setProductStockInSheet(code: string, qty: number | null): Promise<boolean> {
   if (!sheetsConfigured()) return false;
+  if (bridgeConfigured()) {
+    const ok = await bridgeAction("setStock", { code, qty });
+    if (ok) productsCache = null;
+    return ok;
+  }
   try {
     const rows = await fetchRawProductRows();
     const idx = rows.findIndex((r) => r[0] === code);
@@ -312,6 +386,11 @@ export async function setProductStockInSheet(code: string, qty: number | null): 
 /** Update only the visibility flag (column O) of one product. */
 export async function setProductActiveInSheet(code: string, active: boolean): Promise<boolean> {
   if (!sheetsConfigured()) return false;
+  if (bridgeConfigured()) {
+    const ok = await bridgeAction("setActive", { code, active });
+    if (ok) productsCache = null;
+    return ok;
+  }
   try {
     const rows = await fetchRawProductRows();
     const idx = rows.findIndex((r) => r[0] === code);
@@ -325,6 +404,11 @@ export async function setProductActiveInSheet(code: string, active: boolean): Pr
 /** Delete a product by rewriting the data range without its row. */
 export async function deleteProductFromSheet(code: string): Promise<boolean> {
   if (!sheetsConfigured()) return false;
+  if (bridgeConfigured()) {
+    const ok = await bridgeAction("deleteProduct", { code });
+    if (ok) productsCache = null;
+    return ok;
+  }
   try {
     const rows = await fetchRawProductRows();
     const kept = rows.filter((r) => r[0] && r[0] !== code);
