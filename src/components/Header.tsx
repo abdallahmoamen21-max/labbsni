@@ -20,6 +20,9 @@ const I = {
   bag: (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 12.1a1.8 1.8 0 0 1-1.8 1.9H8a1.8 1.8 0 0 1-1.8-1.9L5 8z" /><path d="M8.5 10V6.5a3.5 3.5 0 0 1 7 0V10" /></svg>
   ),
+  burger: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10" /></svg>
+  ),
   mark: (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="logo-mark"><path d="M5 8h14l-1.2 12.1a1.8 1.8 0 0 1-1.8 1.9H8a1.8 1.8 0 0 1-1.8-1.9L5 8z" /><path d="M8.5 10V6.5a3.5 3.5 0 0 1 7 0V10" /></svg>
   ),
@@ -32,9 +35,10 @@ export default function Header() {
   const [activeQs, setActiveQs] = useState("");
 
   const [menuOpen, setMenuOpen] = useState(false);
+  const [navOpen, setNavOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => { setMenuOpen(false); }, [pathname]);
+  useEffect(() => { setMenuOpen(false); setNavOpen(false); }, [pathname]);
   useEffect(() => {
     if (!menuOpen) return;
     const onDoc = (e: MouseEvent) => { if (menuRef.current && !menuRef.current.contains(e.target as Node)) setMenuOpen(false); };
@@ -74,22 +78,25 @@ export default function Header() {
     <>
       <div className="top-banner">{t.banner}</div>
       <header className="site-header">
-        <nav className="nav-links header-zone-start" aria-label="main">
+        <div className="header-zone-start start-wrap">
+          <button className="icon-btn burger-btn" aria-label="menu" aria-expanded={navOpen} onClick={() => setNavOpen((o) => !o)}>{I.burger}</button>
+          <nav className="nav-links" aria-label="main">
           {navBtn("?tier=premium", t.premium, true)}
           {navBtn("", t.allProducts)}
           {navBtn("?cat=tops", t.cat_tops)}
           {navBtn("?cat=bottoms", t.cat_bottoms)}
           {navBtn("?cat=outfits", t.cat_outfits)}
-        </nav>
+          </nav>
+        </div>
         <Link href="/" className="logo header-logo" aria-label="Labbesni home">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img className="logo-img" src={theme === "dark" ? "/logo-dark.png" : "/logo-light.png"} alt="LBSNY لبّسني" />
         </Link>
         <div className="header-actions header-zone-end">
           <button className="icon-btn lang-btn" onClick={toggleLang} aria-label="language">{t.langToggle}</button>
-          <button className="icon-btn" onClick={toggleTheme} aria-label="theme">{theme === "light" ? I.moon : I.sun}</button>
+          <button className="icon-btn theme-btn" onClick={toggleTheme} aria-label="theme">{theme === "light" ? I.moon : I.sun}</button>
           {user && isAdmin && (
-            <Link href="/admin" className="icon-btn text-btn">
+            <Link href="/admin" className="icon-btn text-btn dash-link-btn">
               <span>{t.dashLink}</span>
             </Link>
           )}
@@ -109,7 +116,7 @@ export default function Header() {
               )}
             </div>
           ) : (
-            <Link href="/account" className="icon-btn text-btn">
+            <Link href="/account" className="icon-btn text-btn signin-link">
               {I.user}
               <span>{t.signIn}</span>
             </Link>
@@ -127,6 +134,27 @@ export default function Header() {
           </button>
         </div>
       </header>
+      {navOpen && (
+        <div className="mobile-menu">
+          <button className="mm-item" onClick={() => { setNavOpen(false); goFilter("?tier=premium"); }}>{t.premium}</button>
+          <button className="mm-item" onClick={() => { setNavOpen(false); goFilter(""); }}>{t.allProducts}</button>
+          <button className="mm-item" onClick={() => { setNavOpen(false); goFilter("?cat=tops"); }}>{t.cat_tops}</button>
+          <button className="mm-item" onClick={() => { setNavOpen(false); goFilter("?cat=bottoms"); }}>{t.cat_bottoms}</button>
+          <button className="mm-item" onClick={() => { setNavOpen(false); goFilter("?cat=outfits"); }}>{t.cat_outfits}</button>
+          <Link className="mm-item" href="/account" onClick={() => setNavOpen(false)}>{t.ordersRecord}</Link>
+          <Link className="mm-item" href="/account" onClick={() => setNavOpen(false)}>{t.account}</Link>
+          {user && isAdmin && <Link className="mm-item" href="/admin" onClick={() => setNavOpen(false)}>{t.dashLink}</Link>}
+          {user ? (
+            <button className="mm-item mm-logout" onClick={() => { setNavOpen(false); logout(); }}>{t.logout}</button>
+          ) : (
+            <Link className="mm-item" href="/account" onClick={() => setNavOpen(false)}>{t.signIn}</Link>
+          )}
+          <div className="mm-row">
+            <button className="mm-chip" onClick={toggleLang}>{t.langToggle}</button>
+            <button className="mm-chip" onClick={toggleTheme}>{theme === "light" ? I.moon : I.sun}<span>{t.themeWord}</span></button>
+          </div>
+        </div>
+      )}
     </>
   );
 }
