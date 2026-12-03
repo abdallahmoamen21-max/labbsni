@@ -77,9 +77,24 @@ export default function Hero({ query, setQuery }: { query: string; setQuery: (v:
         </div>
 
         <div className="hero-trust">
-          <p><strong>{t.trust1Title}</strong> {t.trust1Sub}</p>
-          <p><strong>{t.trust2Title}</strong> {t.trust2Sub}</p>
-          <p><strong>{t.trust3Title}</strong> {t.trust3Sub}</p>
+          <div className="ht-cell">
+            <span className="ht-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M1.5 6.5h12v10h-12z" /><path d="M13.5 10h4l3 3.2v3.3h-7" /><circle cx="5.8" cy="17.8" r="1.9" /><circle cx="17" cy="17.8" r="1.9" /></svg>
+            </span>
+            <span className="ht-texts"><strong>{t.trust1Title}</strong><span>{t.trust1Sub}</span></span>
+          </div>
+          <div className="ht-cell">
+            <span className="ht-icon">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a9.9 9.9 0 0 0-8.5 15.1L2 22l5-1.5A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.2z" /></svg>
+            </span>
+            <span className="ht-texts"><strong>{t.trust2Title}</strong><span>{t.trust2Sub}</span></span>
+          </div>
+          <div className="ht-cell">
+            <span className="ht-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 8h2.2l2-2.5h7.6L17.8 8H20a1.5 1.5 0 0 1 1.5 1.5V18a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 18V9.5A1.5 1.5 0 0 1 4 8z" /><circle cx="12" cy="13.5" r="3.6" /></svg>
+            </span>
+            <span className="ht-texts"><strong>{t.trust3Title}</strong><span>{t.trust3Sub}</span></span>
+          </div>
         </div>
       </div>
     </section>
