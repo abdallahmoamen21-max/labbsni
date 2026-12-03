@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { appendCustomerToSheet } from "@/lib/sheets";
+import { appendCustomerToSheet, fetchCustomersFromSheet, sheetsConfigured } from "@/lib/sheets";
 import { rateLimit, clientKey } from "@/lib/ratelimit";
 import { cleanStr, isEmail, sheetSafe } from "@/lib/validation";
 
@@ -28,6 +28,15 @@ export async function POST(req: Request) {
   const hash = cleanStr(body.passwordHash, 64) || "";
   if (!name || !isEmail(email) || !/^\d{8,15}$/.test(mobile.replace(/\D/g, "")) || !/^[a-f0-9]{64}$/.test(hash)) {
     return NextResponse.json({ ok: false, error: "invalid" }, { status: 422 });
+  }
+  // Dedupe: an account that already exists in the Sheet (e.g. created
+  // before the Sheets link was activated, now signing in again) is not
+  // written twice — this call doubles as a backfill sync on login.
+  if (sheetsConfigured()) {
+    const existing = await fetchCustomersFromSheet();
+    if (existing.some((c) => c.email.toLowerCase() === email)) {
+      return NextResponse.json({ ok: true, saved: false, exists: true });
+    }
   }
   const saved = await appendCustomerToSheet([
     `CU-${Date.now().toString(36).toUpperCase()}`,

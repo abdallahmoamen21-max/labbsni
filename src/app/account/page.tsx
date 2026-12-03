@@ -80,6 +80,13 @@ export default function AccountPage() {
     const { passwordHash: _ph, ...pub } = found;
     void _ph;
     loginAs(pub);
+    // Backfill: record pre-existing accounts in the Sheet on sign-in.
+    fetch("/api/customers", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: found.name, email: found.email, mobile: found.mobile, passwordHash: found.passwordHash }),
+    }).catch(() => {});
+
   };
 
   return (
