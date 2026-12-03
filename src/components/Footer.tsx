@@ -7,22 +7,34 @@ export default function Footer() {
   return (
     <footer className="site-footer">
       <div className="footer-grid">
-        <div>
-          <p className="logo light">لبسني<span className="logo-dot">.</span><small>LABBESNI</small></p>
-          <p className="muted-light">{t.footerAbout}</p>
-        </div>
-        <nav className="footer-links" aria-label="footer">
-          <Link href="/">{t.allProducts}</Link>
-          <Link href="/account">{t.orders}</Link>
-          <Link href="/cart">{t.cart}</Link>
-          <Link href="/admin">Admin</Link>
+        <nav className="footer-col" aria-label="shop">
+          <h4 className="footer-head">{t.shopCol}</h4>
+          <div className="footer-links">
+            <Link href="/?tier=premium">{t.premium}</Link>
+            <Link href="/?cat=tops">{t.cat_tops}</Link>
+            <Link href="/?cat=bottoms">{t.cat_bottoms}</Link>
+            <Link href="/?cat=outfits">{t.cat_outfits}</Link>
+          </div>
         </nav>
-        <div>
-          <a className="wa-btn" href={`https://wa.me/${WHATSAPP}`} target="_blank" rel="noopener noreferrer">
-            💬 {t.contactWhatsapp}
-          </a>
-          <p className="muted-light" dir="ltr">WhatsApp: +20 104 049 6513</p>
+        <nav className="footer-col" aria-label="account">
+          <h4 className="footer-head">{t.myAccount}</h4>
+          <div className="footer-links">
+            <Link href="/account">{t.orders}</Link>
+            <Link href="/cart">{t.cart}</Link>
+          </div>
+        </nav>
+        <div className="footer-col">
+          <h4 className="footer-head">{t.needHelp}</h4>
+          <div className="footer-links">
+            <a href={`https://wa.me/${WHATSAPP}`} target="_blank" rel="noopener noreferrer">
+              <span dir="ltr">WhatsApp: +20 104 049 6513</span>
+            </a>
+          </div>
         </div>
+      </div>
+      <div className="footer-brand">
+        <p className="logo light">لبسني<span className="logo-dot">.</span><small>LABBESNI</small></p>
+        <p className="muted-light">{t.footerAbout}</p>
       </div>
       <p className="copyright">© 2026 لبسني · Labbesni — {t.rights}</p>
     </footer>
