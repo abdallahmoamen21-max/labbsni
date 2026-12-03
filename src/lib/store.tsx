@@ -31,6 +31,7 @@ interface StoreCtx {
   upsell: Product | null;
   setUpsell: (p: Product | null) => void;
   user: Omit<User, "passwordHash"> | null;
+  isAdmin: boolean;
   register: (u: User) => void;
   loginAs: (u: Omit<User, "passwordHash">) => void;
   logout: () => void;
@@ -80,6 +81,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [toast, setToast] = useState<string | null>(null);
   const [upsell, setUpsell] = useState<Product | null>(null);
   const [user, setUser] = useState<Omit<User, "passwordHash"> | null>(null);
+  const [isAdmin, setIsAdmin] = useState(false);
   const [openProduct, setOpenProductState] = useState<Product | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -101,6 +103,20 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       }
     }
   }, []);
+
+  useEffect(() => {
+    if (!user) { setIsAdmin(false); return; }
+    let live = true;
+    fetch("/api/admin/check", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: user.email }),
+    })
+      .then((r) => r.json())
+      .then((d: { admin?: boolean }) => { if (live) setIsAdmin(Boolean(d.admin)); })
+      .catch(() => { if (live) setIsAdmin(false); });
+    return () => { live = false; };
+  }, [user]);
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -221,6 +237,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       upsell,
       setUpsell,
       user,
+      isAdmin,
       register: (u: User) => {
         const users = load<User[]>("labbesni.users", []);
         save("labbesni.users", [...users, u]);
@@ -250,7 +267,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       openProduct,
       setOpenProduct,
     };
-  }, [lang, theme, products, loadingProducts, cart, cartOpen, toast, upsell, user, openProduct, addToCart, updateQty, removeItem, clearCart, productByCode, showToast, setOpenProduct]);
+  }, [lang, theme, products, loadingProducts, cart, cartOpen, toast, upsell, user, isAdmin, openProduct, addToCart, updateQty, removeItem, clearCart, productByCode, showToast, setOpenProduct]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

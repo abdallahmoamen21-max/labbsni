@@ -26,7 +26,7 @@ const I = {
 };
 
 export default function Header() {
-  const { t, lang, toggleLang, theme, toggleTheme, cartCount, setCartOpen, user } = useStore();
+  const { t, lang, toggleLang, theme, toggleTheme, cartCount, setCartOpen, user, isAdmin } = useStore();
   const router = useRouter();
   const pathname = usePathname();
   const [activeQs, setActiveQs] = useState("");
@@ -78,10 +78,17 @@ export default function Header() {
         <div className="header-actions header-zone-end">
           <button className="icon-btn lang-btn" onClick={toggleLang} aria-label="language">{t.langToggle}</button>
           <button className="icon-btn" onClick={toggleTheme} aria-label="theme">{theme === "light" ? I.moon : I.sun}</button>
-          <Link href="/account" className="icon-btn text-btn">
-            {I.user}
-            <span>{user ? user.name.split(" ")[0] : t.signIn}</span>
-          </Link>
+          {user && isAdmin ? (
+            <Link href="/admin" className="icon-btn text-btn">
+              {I.user}
+              <span>{t.dashLink}</span>
+            </Link>
+          ) : (
+            <Link href="/account" className="icon-btn text-btn">
+              {I.user}
+              <span>{user ? user.name.split(" ")[0] : t.signIn}</span>
+            </Link>
+          )}
           <button
             className="icon-btn"
             aria-label="search"
