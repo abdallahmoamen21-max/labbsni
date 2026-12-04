@@ -10,8 +10,11 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: "rate_limited" }, { status: 429 });
   }
   const products = await fetchProductsFromSheet();
+  // No CDN caching here: the catalog is edited live in Google Sheets and a
+  // shared-cache copy previously went stale. Freshness is handled by the
+  // short in-memory cache inside fetchProductsFromSheet instead.
   return NextResponse.json(
     { products },
-    { headers: { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=120" } }
+    { headers: { "Cache-Control": "private, no-store" } }
   );
 }

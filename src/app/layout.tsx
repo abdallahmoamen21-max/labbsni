@@ -13,9 +13,27 @@ const cairo = Cairo({
   display: "swap",
 });
 
+const siteTitle = "لبسني | Labbesni — هدوم حريمي ورجالي";
+const siteDescription = "هدوم حريمي ورجالي بصور حقيقية، اطلب في دقيقة وأكّد على واتساب. توصيل لكل المحافظات ومجاني فوق ٢٬٠٠٠ ج.م.";
+
 export const metadata: Metadata = {
-  title: "لبسني | Labbesni — هدوم حريمي ورجالي",
-  description: "هدوم حريمي ورجالي بصور حقيقية، اطلب في دقيقة وأكّد على واتساب. توصيل لكل المحافظات ومجاني فوق ١٥٠٠ ج.م.",
+  metadataBase: new URL("https://labbesni.vercel.app"),
+  title: siteTitle,
+  description: siteDescription,
+  openGraph: {
+    title: siteTitle,
+    description: siteDescription,
+    url: "https://labbesni.vercel.app",
+    siteName: "لبسني | Labbesni",
+    type: "website",
+    images: [{ url: "/og.jpg", width: 1200, height: 630, alt: "لبسني | Labbesni" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: siteTitle,
+    description: siteDescription,
+    images: ["/og.jpg"],
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

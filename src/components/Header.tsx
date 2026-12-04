@@ -90,7 +90,7 @@ export default function Header() {
         </div>
         <Link href="/" className="logo header-logo" aria-label="Labbesni home">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="logo-img" src={theme === "dark" ? "/logo-dark.png" : "/logo-light.png"} alt="LBSNY لبّسني" />
+          <img className="logo-img" src={theme === "dark" ? "/logo-dark-v2.png" : "/logo-light-v2.png"} alt="LBSNY لبّسني" />
         </Link>
         <div className="header-actions header-zone-end">
           <button className="icon-btn lang-btn" onClick={toggleLang} aria-label="language">{t.langToggle}</button>

@@ -62,21 +62,30 @@ export default function ProductGrid({ query }: { query: string }) {
       </Reveal>
 
       <div className="filters" role="group" aria-label="filters">
-        <div className="chip-row">
-          <button className={chip(tier === "all")} onClick={() => setTier("all")}>{t.filterAll}</button>
-          <button className={chip(tier === "premium")} onClick={() => setTier("premium")}>{t.premium}</button>
+        <div className="filter-group">
+          <span className="filter-label">{t.filterLevel}</span>
+          <div className="chip-row">
+            <button className={chip(tier === "all")} onClick={() => setTier("all")}>{t.filterAll}</button>
+            <button className={chip(tier === "premium")} onClick={() => setTier("premium")}>{t.premium}</button>
+          </div>
         </div>
-        <div className="chip-row">
-          <button className={chip(cat === "all")} onClick={() => setCat("all")}>{t.filterAll}</button>
-          <button className={chip(cat === "tops")} onClick={() => setCat("tops")}>{t.cat_tops}</button>
-          <button className={chip(cat === "bottoms")} onClick={() => setCat("bottoms")}>{t.cat_bottoms}</button>
-          <button className={chip(cat === "outfits")} onClick={() => setCat("outfits")}>{t.cat_outfits}</button>
+        <div className="filter-group">
+          <span className="filter-label">{t.filterCategory}</span>
+          <div className="chip-row">
+            <button className={chip(cat === "all")} onClick={() => setCat("all")}>{t.filterAll}</button>
+            <button className={chip(cat === "tops")} onClick={() => setCat("tops")}>{t.cat_tops}</button>
+            <button className={chip(cat === "bottoms")} onClick={() => setCat("bottoms")}>{t.cat_bottoms}</button>
+            <button className={chip(cat === "outfits")} onClick={() => setCat("outfits")}>{t.cat_outfits}</button>
+          </div>
         </div>
-        <div className="chip-row">
-          <button className={chip(gender === "all")} onClick={() => setGender("all")}>{t.filterAll}</button>
-          <button className={chip(gender === "female")} onClick={() => setGender("female")}>{t.filterFemale}</button>
-          <button className={chip(gender === "male")} onClick={() => setGender("male")}>{t.filterMale}</button>
-          <button className={chip(gender === "unisex")} onClick={() => setGender("unisex")}>{t.filterUnisex}</button>
+        <div className="filter-group">
+          <span className="filter-label">{t.filterGender}</span>
+          <div className="chip-row">
+            <button className={chip(gender === "all")} onClick={() => setGender("all")}>{t.filterAll}</button>
+            <button className={chip(gender === "female")} onClick={() => setGender("female")}>{t.filterFemale}</button>
+            <button className={chip(gender === "male")} onClick={() => setGender("male")}>{t.filterMale}</button>
+            <button className={chip(gender === "unisex")} onClick={() => setGender("unisex")}>{t.filterUnisex}</button>
+          </div>
         </div>
         <select className="sort-select" value={sort} onChange={(e) => setSort(e.target.value as Sort)} aria-label="sort">
           <option value="popular">{t.sortPopular}</option>

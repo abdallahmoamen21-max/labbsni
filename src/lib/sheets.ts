@@ -38,6 +38,9 @@ async function bridgeCall<T>(action: string, payload?: unknown): Promise<T | nul
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ secret: BRIDGE_SECRET, action, payload }),
       redirect: "follow",
+      // The bridge redirects (POST -> GET on googleusercontent); without
+      // no-store the platform data cache can pin a stale sheet snapshot.
+      cache: "no-store",
     });
     if (!res.ok) return null;
     const data = (await res.json()) as { ok?: boolean; data?: T };
@@ -152,7 +155,7 @@ export async function fetchProductsFromSheet(includeInactive = false): Promise<P
     const range = encodeURIComponent("Products!A2:Q500");
     const res = await fetch(
       `https://sheets.googleapis.com/v4/spreadsheets/${SHEETS_ID}/values/${range}`,
-      { headers: { Authorization: `Bearer ${token}` } }
+      { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" }
     );
     if (!res.ok) throw new Error("sheet read failed");
     const data = (await res.json()) as { values?: string[][] };
@@ -192,7 +195,7 @@ async function fetchSheetValues(range: string): Promise<string[][]> {
   const token = await getAccessToken();
   const res = await fetch(
     `https://sheets.googleapis.com/v4/spreadsheets/${SHEETS_ID}/values/${encodeURIComponent(range)}`,
-    { headers: { Authorization: `Bearer ${token}` } }
+    { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" }
   );
   if (!res.ok) throw new Error("sheet read failed");
   const data = (await res.json()) as { values?: string[][] };
