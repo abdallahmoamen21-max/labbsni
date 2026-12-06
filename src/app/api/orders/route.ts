@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
-import { appendOrderToSheet } from "@/lib/sheets";
-import { SEED_PRODUCTS } from "@/lib/products-seed";
+import { appendOrderToSheet, fetchProductsFromSheet } from "@/lib/sheets";
 import { rateLimit, clientKey } from "@/lib/ratelimit";
 import { cleanStr, isEgyptianMobile, sheetSafe, LIMITS } from "@/lib/validation";
 import { GOVERNORATES } from "@/lib/governorates";
@@ -8,8 +7,6 @@ import type { OrderPayload } from "@/lib/types";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-
-const priceOf = new Map(SEED_PRODUCTS.map((p) => [p.code, p.price_egp]));
 
 export async function POST(req: Request) {
   if (!rateLimit(`orders:${clientKey(req)}`, 10, 60_000)) {
@@ -43,7 +40,14 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: false, error: "invalid_items" }, { status: 422 });
   }
 
-  // Recompute the total on the server from known prices — never trust the client's total.
+  // Recompute the total on the server from the LIVE catalog prices (the
+  // Sheet the admin edits) — never trust the client's total, and never a
+  // stale bundled price list: an admin price edit must apply to the next
+  // order. fetchProductsFromSheet falls back to the seed on its own when
+  // Sheets is unreachable, so this stays safe.
+  const catalog = await fetchProductsFromSheet();
+  const priceOf = new Map(catalog.map((p) => [p.code, p.price_egp]));
+
   let total = 0;
   const safeItems: OrderPayload["items"] = [];
   for (const raw of body.items) {

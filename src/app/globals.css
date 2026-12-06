@@ -77,6 +77,14 @@ img { max-width: 100%; display: block; }
 main { min-height: 60vh; }
 ::selection { background: var(--accent); color: #fff; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+/* skip link: first tab stop for keyboard users, visible only on focus */
+.skip-link {
+  position: fixed; top: 8px; inset-inline-start: 8px; z-index: 200;
+  background: var(--surface); color: var(--text); border: 1px solid var(--border);
+  border-radius: 999px; padding: 8px 16px; font-size: 14px; line-height: 20px; font-weight: 600;
+  transform: translateY(-64px); transition: transform var(--dur-color) var(--ease);
+}
+.skip-link:focus-visible { transform: none; }
 
 /* ---------- named text styles (B1) ----------
    Defined once; component classes share these rules via grouped
@@ -142,16 +150,11 @@ main { min-height: 60vh; }
 .header-zone-start { justify-self: start; min-width: 0; }
 .header-zone-end { justify-self: end; min-width: 0; }
 .header-logo { justify-self: center; align-items: center; text-align: center; }
-.logo-main { display: inline-flex; align-items: center; gap: 8px; }
-.logo-mark { width: 30px; height: 30px; color: var(--accent); }
 .nav-btn.active { box-shadow: inset 0 -2px 0 var(--accent-2); border-radius: 4px; }
 .icon-btn svg { width: 19px; height: 19px; display: block; }
 .icon-btn { display: inline-flex; align-items: center; gap: 6px; }
 .lang-btn { font-weight: 600; }
-.logo { font-size: 30px; line-height: 1; font-weight: 700; display: inline-flex; flex-direction: column; }
-.logo small { font-size: 12px; line-height: 16px; letter-spacing: 4px; color: var(--muted); font-weight: 500; }
-.logo-dot { color: var(--accent-2); }
-.logo.light { color: #fff; }
+.logo { display: inline-flex; flex-direction: column; }
 .nav-links { display: flex; gap: 4px; flex-wrap: wrap; min-width: 0; }
 .nav-btn {
   background: transparent; border: 0; padding: 8px 12px; font-weight: 500; color: var(--text);
@@ -208,7 +211,6 @@ main { min-height: 60vh; }
 
 /* ---------- hero (dark in both themes, LORA structure) ---------- */
 .hero { position: relative; background: var(--ink); color: #fff; text-align: start; padding: 64px 24px 40px; overflow: hidden; }
-.hero-bg { display: none; }
 .hero-inner { position: relative; max-width: 1180px; margin: 0 auto; }
 .hero-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 48px; align-items: center; }
 .hero-kicker {
@@ -230,7 +232,11 @@ main { min-height: 60vh; }
 .hero-search {
   display: flex; align-items: center; gap: 8px; margin-top: 24px; max-width: 560px;
   background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 999px; padding: 4px;
+  transition: background var(--dur-color) var(--ease), border-color var(--dur-color) var(--ease);
 }
+/* the input itself takes no outline (it would double up inside the pill),
+   so the pill carries the visible focus state instead */
+.hero-search:focus-within { border-color: rgba(255, 255, 255, 0.6); background: rgba(255, 255, 255, 0.1); }
 .hero-search input {
   flex: 1; width: auto; background: transparent; border: 0; box-shadow: none; color: #fff;
   padding: 8px 16px; font-size: 16px; line-height: 24px; outline: none; border-radius: 999px;
@@ -263,12 +269,6 @@ main { min-height: 60vh; }
 @keyframes popIn { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
 
 /* ---------- trust strip (icon tiles + dividers) ---------- */
-.trust-row { display: flex; gap: 12px 16px; justify-content: center; flex-wrap: wrap; margin-top: 32px; }
-.trust-card {
-  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-  padding: 12px 16px; display: flex; flex-direction: column; gap: 2px; box-shadow: var(--shadow); min-width: 210px;
-}
-.trust-card span { color: var(--muted); font-size: 14px; line-height: 20px; }
 .hero-trust {
   display: grid; grid-template-columns: repeat(3, 1fr); gap: 0;
   margin-top: 48px; padding-top: 24px; border-top: 1px solid rgba(255, 255, 255, 0.12);
@@ -488,7 +488,11 @@ html[data-theme="dark"] .toast { background: #fff; color: #111014; }
 .summary-line span { color: var(--muted); }
 .notice { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 12px 16px; margin-bottom: 16px; text-wrap: pretty; }
 .success-box { text-align: center; padding: 32px 16px; }
-.success-box .big-emoji { font-size: 48px; animation: floaty 3s cubic-bezier(0.22, 1, 0.36, 1) infinite alternate; display: inline-block; }
+.success-box .success-icon {
+  display: inline-flex; width: 56px; height: 56px; color: var(--accent);
+  animation: popIn 700ms var(--ease) both;
+}
+.success-box .success-icon svg { width: 100%; height: 100%; }
 .order-id-pill {
   display: inline-block; background: var(--surface-2); border: 1px solid var(--border);
   border-radius: 999px; padding: 4px 16px; font-weight: 600; margin: 8px 0 2px;
@@ -531,11 +535,7 @@ a.social-tile:active { transform: scale(0.98); }
 
 /* ---------- 404 ---------- */
 .notfound { text-align: center; padding: 96px 24px; }
-.notfound .code {
-  font-size: 72px; line-height: 1; font-weight: 600; margin: 0;
-  background: var(--accent-grad); -webkit-background-clip: text; background-clip: text; color: transparent;
-  animation: floaty 4s cubic-bezier(0.22, 1, 0.36, 1) infinite alternate;
-}
+.notfound .code { font-size: 72px; line-height: 1; font-weight: 600; margin: 0; color: var(--accent); }
 
 /* ---------- account pill + dropdown (header) ---------- */
 .acct-wrap { position: relative; }
@@ -554,6 +554,12 @@ a.social-tile:active { transform: scale(0.98); }
   animation: menuIn var(--dur-color) var(--ease) both;
 }
 @keyframes menuIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+/* menu items arrive one after another, a beat apart (motion pass) */
+.acct-menu > * { animation: menuIn var(--dur-color) var(--ease) both; }
+.acct-menu > *:nth-child(2) { animation-delay: 40ms; }
+.acct-menu > *:nth-child(3) { animation-delay: 80ms; }
+.acct-menu > *:nth-child(4) { animation-delay: 120ms; }
+.acct-menu > *:nth-child(n+5) { animation-delay: 160ms; }
 .acct-menu a, .acct-menu button {
   display: block; width: 100%; text-align: start; padding: 8px 12px; border-radius: var(--radius-sm);
   font: inherit; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--text);
@@ -624,8 +630,7 @@ a.social-tile:active { transform: scale(0.98); }
 @media (max-width: 820px) {
   .nav-links { display: none; }
   .site-header { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
-  .logo { font-size: 24px; }
-  .logo-mark { width: 24px; height: 24px; }
+
   .modal-card { grid-template-columns: 1fr; }
   .two-col { grid-template-columns: 1fr; }
   .text-btn { display: none; }

@@ -35,9 +35,9 @@ export default function AccountPage() {
   if (user) {
     return (
       <div className="page-wrap">
-        <h1 className="page-title">👤 {t.account}</h1>
+        <h1 className="page-title">{t.account}</h1>
         <div className="panel" style={{ maxWidth: 520 }}>
-          <h3>{t.welcome}، {user.name} 👋</h3>
+          <h3>{t.welcome}، {user.name}</h3>
           <p className="summary-line">{t.email}<span dir="ltr">{user.email}</span></p>
           <p className="summary-line">{t.mobile}<span dir="ltr">{user.mobile}</span></p>
           <p className="muted">{t.orders}: —</p>
@@ -79,7 +79,7 @@ export default function AccountPage() {
     if (!found || found.passwordHash !== hash) return setErr(t.errBadLogin);
     const { passwordHash: _ph, ...pub } = found;
     void _ph;
-    loginAs(pub);
+    loginAs(pub, found.passwordHash);
     // Backfill: record pre-existing accounts in the Sheet on sign-in.
     fetch("/api/customers", {
       method: "POST",
@@ -91,7 +91,7 @@ export default function AccountPage() {
 
   return (
     <div className="page-wrap">
-      <h1 className="page-title">👤 {t.account}</h1>
+      <h1 className="page-title">{t.account}</h1>
       <div className="panel" style={{ maxWidth: 520, margin: "0 auto" }}>
         <div className="tabs">
           <button className={`tab-btn${tab === "register" ? " active" : ""}`} onClick={() => setTab("register")}>{t.registerTab}</button>

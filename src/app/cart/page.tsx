@@ -8,7 +8,7 @@ export default function CartPage() {
   const { t, subtotal, cart, lang } = useStore();
   return (
     <div className="page-wrap">
-      <h1 className="page-title">🛍️ {t.cart}</h1>
+      <h1 className="page-title">{t.cart}</h1>
       <div className="two-col">
         <div className="panel">
           <FreeDeliveryBar />

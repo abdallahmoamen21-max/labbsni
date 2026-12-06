@@ -437,6 +437,45 @@ export function isAdminEmail(email: string): boolean {
   return list.includes(email.trim().toLowerCase());
 }
 
+/** The stored SHA-256 password hash for a customer email (Customers tab
+ *  column E), or null when no account row / hash is on file. Server-only:
+ *  fetchCustomersFromSheet deliberately never exposes this. */
+export async function fetchCustomerPasswordHash(email: string): Promise<string | null> {
+  if (!sheetsConfigured()) return null;
+  try {
+    const rows = bridgeConfigured()
+      ? (await bridgeCall<string[][]>("getCustomers")) || []
+      : await fetchSheetValues("Customers!A2:G1000");
+    const target = email.trim().toLowerCase();
+    const row = rows.find((r) => (r[1] || "").trim().toLowerCase() === target);
+    const hash = (row?.[4] || "").trim().toLowerCase();
+    return /^[a-f0-9]{64}$/.test(hash) ? hash : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Full admin verification for the data/write API routes. The email must be
+ * in ADMIN_EMAILS AND — when a password hash is on file for it in the
+ * Customers tab (the normal case) — the caller must present that exact
+ * hash, proving knowledge of the admin account's password. An email alone
+ * is never enough here: /api/admin/check is a public membership oracle by
+ * design (it only drives UI hints), so data and writes must not trust it.
+ * The email-only path remains solely for an admin email that has not
+ * registered an account yet, so the owner can never lock himself out
+ * before first registration.
+ */
+export async function verifyAdminAccess(email: string, passwordHash: unknown): Promise<boolean> {
+  if (!isAdminEmail(email)) return false;
+  const stored = await fetchCustomerPasswordHash(email);
+  if (!stored) return true; // no account on file yet — email gate only (see note above)
+  if (typeof passwordHash !== "string" || !/^[a-f0-9]{64}$/.test(passwordHash)) return false;
+  const a = Buffer.from(stored);
+  const b = Buffer.from(passwordHash.toLowerCase());
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+
 /** Updates the last_login column for an existing customer (bridge only). */
 export async function touchCustomerLogin(email: string, atIso: string): Promise<boolean> {
   if (bridgeConfigured()) {

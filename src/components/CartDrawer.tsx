@@ -12,9 +12,9 @@ export function FreeDeliveryBar() {
     <div className="free-bar-wrap">
       <p className="free-bar-text">
         {remaining > 0 ? (
-          <>🚚 {t.remainingFree} <strong>{fmtPrice(remaining, lang)}</strong> {t.forFreeDelivery}</>
+          <>{t.remainingFree} <strong>{fmtPrice(remaining, lang)}</strong> {t.forFreeDelivery}</>
         ) : (
-          <>🎉 {t.gotFreeDelivery}</>
+          <>{t.gotFreeDelivery}</>
         )}
       </p>
       <div className="free-bar"><span style={{ transform: `scaleX(${pct / 100})` }} /></div>
@@ -61,7 +61,7 @@ export default function CartDrawer() {
     <div className="drawer-backdrop" onClick={() => setCartOpen(false)}>
       <aside className="drawer" onClick={(e) => e.stopPropagation()} aria-label={t.cart}>
         <div className="drawer-head">
-          <h3>🛍️ {t.cart}</h3>
+          <h3>{t.cart}</h3>
           <button className="modal-close static" onClick={() => setCartOpen(false)} aria-label={t.close}>✕</button>
         </div>
         <FreeDeliveryBar />
@@ -89,7 +89,7 @@ export function UpsellPopup() {
   return (
     <div className="modal-backdrop" onClick={() => setUpsell(null)}>
       <div className="upsell-card" onClick={(e) => e.stopPropagation()}>
-        <h3>{t.completeOrder} ✨</h3>
+        <h3>{t.completeOrder}</h3>
         <p className="muted">{t.upsellSub}</p>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={`${upsell.image_url}?auto=format&fit=crop&w=600&q=70`} alt={name} />

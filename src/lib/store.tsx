@@ -10,7 +10,6 @@ export const WHATSAPP = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "201040496513
 interface StoreCtx {
   lang: Lang;
   t: Dict;
-  dir: "rtl" | "ltr";
   toggleLang: () => void;
   theme: "light" | "dark";
   toggleTheme: () => void;
@@ -31,9 +30,14 @@ interface StoreCtx {
   upsell: Product | null;
   setUpsell: (p: Product | null) => void;
   user: Omit<User, "passwordHash"> | null;
+  /** The signed-in account's own password hash (already stored in this
+   *  browser's localStorage user record). Sent to the admin API routes so
+   *  the server can verify admin access against the Customers sheet —
+   *  an email alone is not proof. */
+  authHash: string | null;
   isAdmin: boolean;
   register: (u: User) => void;
-  loginAs: (u: Omit<User, "passwordHash">) => void;
+  loginAs: (u: Omit<User, "passwordHash">, passwordHash?: string) => void;
   logout: () => void;
   openProduct: Product | null;
   setOpenProduct: (p: Product | null) => void;
@@ -81,6 +85,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [toast, setToast] = useState<string | null>(null);
   const [upsell, setUpsell] = useState<Product | null>(null);
   const [user, setUser] = useState<Omit<User, "passwordHash"> | null>(null);
+  const [authHash, setAuthHash] = useState<string | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [openProduct, setOpenProductState] = useState<Product | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -97,8 +102,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       const users = load<User[]>("labbesni.users", []);
       const found = users.find((u) => u.email === session.email);
       if (found) {
-        const { passwordHash: _ph, ...pub } = found;
-        void _ph;
+        const { passwordHash, ...pub } = found;
+        setAuthHash(passwordHash);
         setUser(pub);
       }
     }
@@ -110,13 +115,13 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     fetch("/api/admin/check", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email: user.email }),
+      body: JSON.stringify({ email: user.email, passwordHash: authHash ?? undefined }),
     })
       .then((r) => r.json())
       .then((d: { admin?: boolean }) => { if (live) setIsAdmin(Boolean(d.admin)); })
       .catch(() => { if (live) setIsAdmin(false); });
     return () => { live = false; };
-  }, [user]);
+  }, [user, authHash]);
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -216,7 +221,6 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     return {
       lang,
       t: DICT[lang],
-      dir: lang === "ar" ? "rtl" : "ltr",
       toggleLang: () => setLang((l) => (l === "ar" ? "en" : "ar")),
       theme,
       toggleTheme: () => setTheme((th) => (th === "light" ? "dark" : "light")),
@@ -237,11 +241,13 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       upsell,
       setUpsell,
       user,
+      authHash,
       isAdmin,
       register: (u: User) => {
         const users = load<User[]>("labbesni.users", []);
         save("labbesni.users", [...users, u]);
         save("labbesni.session", { email: u.email });
+        setAuthHash(u.passwordHash);
         // Record the customer in the Sheets database (admin dashboard).
         fetch("/api/customers", {
           method: "POST",
@@ -252,8 +258,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         void _ph;
         setUser(pub);
       },
-      loginAs: (u) => {
+      loginAs: (u, passwordHash) => {
         save("labbesni.session", { email: u.email });
+        setAuthHash(passwordHash ?? null);
         setUser(u);
       },
       logout: () => {
@@ -262,12 +269,13 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         } catch {
           /* noop */
         }
+        setAuthHash(null);
         setUser(null);
       },
       openProduct,
       setOpenProduct,
     };
-  }, [lang, theme, products, loadingProducts, cart, cartOpen, toast, upsell, user, isAdmin, openProduct, addToCart, updateQty, removeItem, clearCart, productByCode, showToast, setOpenProduct]);
+  }, [lang, theme, products, loadingProducts, cart, cartOpen, toast, upsell, user, authHash, isAdmin, openProduct, addToCart, updateQty, removeItem, clearCart, productByCode, showToast, setOpenProduct]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

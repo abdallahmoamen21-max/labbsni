@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import {
   isAdminEmail,
+  verifyAdminAccess,
   sheetsConfigured,
   fetchProductsFromSheet,
   fetchOrdersFromSheet,
@@ -23,14 +24,18 @@ export async function POST(req: Request) {
   if (!rateLimit(`adminstats:${clientKey(req)}`, 10, 60_000)) {
     return NextResponse.json({ admin: false, error: "rate_limited" }, { status: 429 });
   }
-  let body: { email?: unknown };
+  let body: { email?: unknown; passwordHash?: unknown };
   try {
-    body = (await req.json()) as { email?: unknown };
+    body = (await req.json()) as { email?: unknown; passwordHash?: unknown };
   } catch {
     return NextResponse.json({ admin: false, error: "bad_json" }, { status: 400 });
   }
   const email = cleanStr(body.email, 254);
-  if (!email || !isEmail(email) || !isAdminEmail(email)) {
+  // Email membership alone is NOT sufficient — when the admin account has
+  // a password hash on file, the caller must present it (see
+  // verifyAdminAccess in lib/sheets). Knowing the admin's email address
+  // must never be enough to read customer/order data.
+  if (!email || !isEmail(email) || !(await verifyAdminAccess(email, body.passwordHash))) {
     return NextResponse.json({ admin: false }, { status: 403 });
   }
 

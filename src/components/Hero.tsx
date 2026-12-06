@@ -21,9 +21,6 @@ export default function Hero({ query, setQuery }: { query: string; setQuery: (v:
 
   return (
     <section className="hero">
-      <div className="hero-bg" aria-hidden="true">
-        <span className="blob blob-1" /><span className="blob blob-2" /><span className="blob blob-3" />
-      </div>
       <div className="hero-inner">
         <div className="hero-grid">
           <div className="hero-text">
@@ -66,7 +63,7 @@ export default function Hero({ query, setQuery }: { query: string; setQuery: (v:
               )}
               <div className="hc-card hc-front">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={img(front.image_url)} alt="" />
+                <img src={img(front.image_url)} alt="" fetchPriority="high" />
                 <div className="hc-caption">
                   <strong>{lang === "ar" ? front.name_ar : front.name_en}</strong>
                   <span className="hc-price">{fmtPrice(front.price_egp, lang)}</span>

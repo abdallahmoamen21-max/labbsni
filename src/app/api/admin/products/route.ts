@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import {
-  isAdminEmail,
+  verifyAdminAccess,
   sheetsConfigured,
   upsertProductInSheet,
   setProductStockInSheet,
@@ -32,7 +32,10 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: false, error: "bad_json" }, { status: 400 });
   }
   const email = cleanStr(body.email, 254) || "";
-  if (!isEmail(email) || !isAdminEmail(email)) {
+  // Same rule as the stats route: email membership alone is not proof —
+  // the admin account's password hash (on file in the Customers tab) must
+  // be presented and match before any product write is accepted.
+  if (!isEmail(email) || !(await verifyAdminAccess(email, body.passwordHash))) {
     return NextResponse.json({ ok: false, error: "forbidden" }, { status: 403 });
   }
   if (!sheetsConfigured()) {

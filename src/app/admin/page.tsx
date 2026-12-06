@@ -39,7 +39,7 @@ interface Stats {
 type Tab = "overview" | "orders" | "products" | "customers";
 
 export default function AdminPage() {
-  const { t, lang, user, register, loginAs, logout } = useStore();
+  const { t, lang, user, authHash, register, loginAs, logout } = useStore();
   const [tab, setTab] = useState<"login" | "register">("login");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -59,14 +59,14 @@ export default function AdminPage() {
       const r = await fetch("/api/admin/products", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: user.email, ...payload }),
+        body: JSON.stringify({ email: user.email, passwordHash: authHash ?? undefined, ...payload }),
       });
       if (r.status === 409) { setPMsg(t.writeOffMsg); return false; }
-      if (!r.ok) { setPMsg("⚠️"); return false; }
+      if (!r.ok) { setPMsg(t.genericErr); return false; }
       setPMsg(t.savedOk);
       await loadStats(user.email);
       return true;
-    } catch { setPMsg("⚠️"); return false; }
+    } catch { setPMsg(t.genericErr); return false; }
   };
 
   const openNewProduct = () => {
@@ -106,7 +106,7 @@ export default function AdminPage() {
       const r = await fetch("/api/admin/stats", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: em }),
+        body: JSON.stringify({ email: em, passwordHash: authHash ?? undefined }),
       });
       if (r.ok) { setStats((await r.json()) as Stats); setDenied(false); }
       else setDenied(true);
@@ -143,7 +143,7 @@ export default function AdminPage() {
     if (!found || found.passwordHash !== hash) return setErr(t.errBadLogin);
     const { passwordHash: _ph, ...pub } = found;
     void _ph;
-    loginAs(pub);
+    loginAs(pub, found.passwordHash);
     // Backfill: record pre-existing accounts in the Sheet on sign-in.
     fetch("/api/customers", {
       method: "POST",
@@ -158,18 +158,18 @@ export default function AdminPage() {
   const catName = (c: string) => (c === "tops" ? t.cat_tops : c === "bottoms" ? t.cat_bottoms : t.cat_outfits);
   const waLink = (m: string) => `https://wa.me/2${m.replace(/\D/g, "")}`;
 
-  const card: React.CSSProperties = { background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 16, padding: "18px 16px", flex: "1 1 180px" };
-  const big: React.CSSProperties = { fontSize: "1.55rem", fontWeight: 900, lineHeight: 1.2 };
+  const card: React.CSSProperties = { background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 16, padding: "16px", flex: "1 1 180px" };
+  const big: React.CSSProperties = { fontSize: "1.55rem", fontWeight: 600, lineHeight: 1.2 };
   const lbl: React.CSSProperties = { color: "var(--muted)", fontWeight: 700, fontSize: "0.9rem" };
   const th: React.CSSProperties = { textAlign: "start", padding: "9px 8px", borderBottom: "1px solid var(--border)", whiteSpace: "nowrap" };
   const td: React.CSSProperties = { padding: "9px 8px", borderBottom: "1px solid var(--border)", verticalAlign: "top" };
   const barWrap: React.CSSProperties = { background: "var(--surface-2)", borderRadius: 999, height: 12, overflow: "hidden", flex: 1 };
-  const barFill: React.CSSProperties = { background: "var(--accent-grad)", height: "100%", borderRadius: 999 };
+  const barFill: React.CSSProperties = { background: "var(--accent)", height: "100%", borderRadius: 999 };
 
   if (!user) {
     return (
       <div className="page-wrap">
-        <h1 className="page-title">🔐 {t.adminTitle}</h1>
+        <h1 className="page-title">{t.adminTitle}</h1>
         <div className="panel" style={{ maxWidth: 520, margin: "0 auto" }}>
           <h3 style={{ marginTop: 0 }}>{t.adminOnly}</h3>
           <p>{t.adminGate}</p>
@@ -210,7 +210,7 @@ export default function AdminPage() {
   if (denied) {
     return (
       <div className="page-wrap">
-        <h1 className="page-title">🔐 {t.adminTitle}</h1>
+        <h1 className="page-title">{t.adminTitle}</h1>
         <div className="panel" style={{ maxWidth: 520, margin: "0 auto" }}>
           <p className="form-err">{t.adminNo}</p>
           <p className="summary-line">{t.email}<span dir="ltr">{user.email}</span></p>
@@ -223,7 +223,7 @@ export default function AdminPage() {
   if (!stats) {
     return (
       <div className="page-wrap">
-        <h1 className="page-title">🔐 {t.adminTitle}</h1>
+        <h1 className="page-title">{t.adminTitle}</h1>
         <p style={{ textAlign: "center" }}>{t.loading}</p>
       </div>
     );
@@ -241,7 +241,7 @@ export default function AdminPage() {
 
   return (
     <div className="page-wrap" style={{ maxWidth: 1080 }}>
-      <h1 className="page-title">🔐 {t.adminTitle}</h1>
+      <h1 className="page-title">{t.adminTitle}</h1>
       <div className="tabs" style={{ justifyContent: "center", flexWrap: "wrap" }}>
         {dashTabs.map((d) => (
           <button key={d.key} className={`tab-btn${dashTab === d.key ? " active" : ""}`} onClick={() => setDashTab(d.key)}>
@@ -423,7 +423,7 @@ export default function AdminPage() {
                           <td style={td}>
                             <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                               {p.image_url && <img src={p.image_url} alt="" style={{ width: 40, height: 40, objectFit: "cover", borderRadius: 8 }} />}
-                              <span dir="ltr" style={{ fontWeight: 800 }}>{p.code}</span>
+                              <span dir="ltr" style={{ fontWeight: 600 }}>{p.code}</span>
                             </div>
                           </td>
                           <td style={td}>

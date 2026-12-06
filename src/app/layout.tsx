@@ -18,6 +18,7 @@ const siteDescription = "هدوم حريمي ورجالي بصور حقيقية�
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://labbesni.vercel.app"),
+  alternates: { canonical: "/" },
   title: siteTitle,
   description: siteDescription,
   openGraph: {
@@ -40,9 +41,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="ar" dir="rtl" data-theme="light" suppressHydrationWarning>
       <body className={cairo.className}>
+        <a className="skip-link" href="#main">تخطي إلى المحتوى</a>
         <StoreProvider>
           <Header />
-          <main>{children}</main>
+          <main id="main">{children}</main>
           <Footer />
           <CartDrawer />
           <ProductModal />

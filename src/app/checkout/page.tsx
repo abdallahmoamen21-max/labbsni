@@ -34,7 +34,9 @@ export default function CheckoutPage() {
     return (
       <div className="page-wrap">
         <div className="panel success-box">
-          <span className="big-emoji">🎉</span>
+          <span className="success-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9" /><path d="M8.5 12.4l2.4 2.4 4.8-5.2" /></svg>
+          </span>
           <h2>{t.orderThanks.replace("{name}", (user?.name || name).split(" ")[0])}</h2>
           {doneInfo?.id && <p className="order-id-pill" dir="ltr">{doneInfo.id}</p>}
           {doneInfo && <p style={{ margin: "6px 0 2px" }}>{t.total}: <strong>{fmtPrice(doneInfo.total, lang)}</strong></p>}
@@ -123,7 +125,7 @@ export default function CheckoutPage() {
 
   return (
     <div className="page-wrap">
-      <h1 className="page-title">🧾 {t.checkoutTitle}</h1>
+      <h1 className="page-title">{t.checkoutTitle}</h1>
 
       {!user && (
         <div className="notice">
@@ -170,7 +172,7 @@ export default function CheckoutPage() {
           </div>
           {err && <p className="form-err">{err}</p>}
           <button className="btn-primary w-full" onClick={submit} disabled={sending}>
-            {sending ? t.loading : `💬 ${t.confirmOrder}`}
+            {sending ? t.loading : t.confirmOrder}
           </button>
         </div>
 
