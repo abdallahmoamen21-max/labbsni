@@ -158,7 +158,7 @@ export default function AdminPage() {
   const catName = (c: string) => (c === "tops" ? t.cat_tops : c === "bottoms" ? t.cat_bottoms : t.cat_outfits);
   const waLink = (m: string) => `https://wa.me/2${m.replace(/\D/g, "")}`;
 
-  const card: React.CSSProperties = { background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 16, padding: "16px", flex: "1 1 180px" };
+  const card: React.CSSProperties = { background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 16, padding: "16px", flex: "1 1 150px" };
   const big: React.CSSProperties = { fontSize: "1.55rem", fontWeight: 600, lineHeight: 1.2 };
   const lbl: React.CSSProperties = { color: "var(--muted)", fontWeight: 700, fontSize: "0.9rem" };
   const th: React.CSSProperties = { textAlign: "start", padding: "9px 8px", borderBottom: "1px solid var(--border)", whiteSpace: "nowrap" };
@@ -422,7 +422,7 @@ export default function AdminPage() {
                         <tr key={p.code}>
                           <td style={td}>
                             <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                              {p.image_url && <img src={p.image_url} alt="" style={{ width: 40, height: 40, objectFit: "cover", borderRadius: 8 }} />}
+                              {p.image_url && <img src={`${p.image_url}${p.image_url.includes("?") ? "&" : "?"}auto=format&fit=crop&w=80&q=60`} alt="" loading="lazy" style={{ width: 40, height: 40, objectFit: "cover", borderRadius: 8 }} />}
                               <span dir="ltr" style={{ fontWeight: 600 }}>{p.code}</span>
                             </div>
                           </td>

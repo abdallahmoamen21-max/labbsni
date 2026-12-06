@@ -17,7 +17,7 @@ export default function Hero({ query, setQuery }: { query: string; setQuery: (v:
   const front = top[0];
   const backA = top[1];
   const backB = top[2];
-  const img = (u: string) => `${u}?auto=format&fit=crop&w=700&q=70`;
+  const img = (u: string) => `${u}?auto=format&fit=crop&w=600&q=70`;
 
   return (
     <section className="hero">

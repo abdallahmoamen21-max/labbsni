@@ -8,9 +8,9 @@ import { useStore } from "@/lib/store";
 import type { Category } from "@/lib/types";
 
 const CAT_IMAGES: Record<Category, string> = {
-  tops: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=800&q=70",
-  bottoms: "https://images.unsplash.com/photo-1542272604-787c3835535d?auto=format&fit=crop&w=800&q=70",
-  outfits: "https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=800&q=70",
+  tops: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=700&q=70",
+  bottoms: "https://images.unsplash.com/photo-1542272604-787c3835535d?auto=format&fit=crop&w=700&q=70",
+  outfits: "https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=700&q=70",
 };
 
 export default function HomePage() {

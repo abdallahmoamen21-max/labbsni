@@ -171,7 +171,7 @@ export default function CheckoutPage() {
             <textarea value={notes} onChange={(e) => setNotes(e.target.value)} disabled={disabled} maxLength={500} rows={2} />
           </div>
           {err && <p className="form-err">{err}</p>}
-          <button className="btn-primary w-full" onClick={submit} disabled={sending}>
+          <button className="btn-primary w-full checkout-submit" onClick={submit} disabled={sending}>
             {sending ? t.loading : t.confirmOrder}
           </button>
         </div>

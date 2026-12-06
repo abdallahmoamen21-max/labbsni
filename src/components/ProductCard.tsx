@@ -17,7 +17,7 @@ export default function ProductCard({ p, index }: { p: Product; index: number })
     >
       <div className="card-media">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={`${p.image_url}?auto=format&fit=crop&w=700&q=75`} alt={name} loading="lazy" />
+        <img src={`${p.image_url}?auto=format&fit=crop&w=500&q=70`} alt={name} loading="lazy" />
         {p.tier === "premium" && <span className="badge-premium">PREMIUM</span>}
         {p.old_price_egp && (
           <span className="badge-off">-{Math.round((1 - p.price_egp / p.old_price_egp) * 100)}%</span>
