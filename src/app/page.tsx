@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import Hero from "@/components/Hero";
+import Tagline from "@/components/Tagline";
 import ProductGrid from "@/components/ProductGrid";
 import Reveal from "@/components/Reveal";
 import { useStore } from "@/lib/store";
@@ -46,6 +47,8 @@ export default function HomePage() {
           ))}
         </div>
       </section>
+
+      <Tagline />
 
       <ProductGrid query={query} />
     </>

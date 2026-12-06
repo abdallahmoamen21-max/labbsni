@@ -17,7 +17,7 @@ export function FreeDeliveryBar() {
           <>🎉 {t.gotFreeDelivery}</>
         )}
       </p>
-      <div className="free-bar"><span style={{ width: `${pct}%` }} /></div>
+      <div className="free-bar"><span style={{ transform: `scaleX(${pct / 100})` }} /></div>
     </div>
   );
 }
