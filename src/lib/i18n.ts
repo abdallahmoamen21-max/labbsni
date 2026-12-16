@@ -178,6 +178,11 @@ const ar = {
   notFoundSub: "ممكن تكون اتنقلت أو اللينك غلط — ارجع للرئيسية وكمّل تسوق",
   backHome: "ارجع للرئيسية",
   loading: "بيحمّل…",
+  deliveryChooseGov: "اختار المحافظة عشان يظهر سعر التوصيل",
+  savedAddressNote: "عبّينا عنوانك المحفوظ — عدّله لو اتغيّر",
+  noOrdersYet: "لسه مفيش طلبات — أول طلب هيظهر هنا",
+  orderStatusNew: "جديد — بيتم تجهيزه",
+  ordersLoading: "بنحمّل طلباتك…",
   close: "اقفل",
   langToggle: "English",
 };
@@ -362,6 +367,11 @@ const en: Dict = {
   notFoundSub: "It may have moved or the link is wrong — head back home and keep shopping",
   backHome: "Back to home",
   loading: "Loading…",
+  deliveryChooseGov: "Choose your governorate to see the delivery fee",
+  savedAddressNote: "We filled in your saved address — edit it if it changed",
+  noOrdersYet: "No orders yet — your first order will appear here",
+  orderStatusNew: "New — being prepared",
+  ordersLoading: "Loading your orders…",
   close: "Close",
   langToggle: "عربي",
 };

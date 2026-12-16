@@ -108,8 +108,22 @@ async function getAccessToken(): Promise<string> {
 let productsCache: { at: number; items: Product[] } | null = null;
 const PRODUCTS_TTL = 60_000;
 
+/** Column R: per-colour photos as "colour=url|colour=url" (optional). */
+function parseColorImages(raw: string | undefined): Record<string, string> | undefined {
+  if (!raw) return undefined;
+  const out: Record<string, string> = {};
+  for (const part of raw.split("|")) {
+    const i = part.indexOf("=");
+    if (i <= 0) continue;
+    const color = part.slice(0, i).trim();
+    const url = part.slice(i + 1).trim();
+    if (color && /^https?:\/\//.test(url)) out[color] = url;
+  }
+  return Object.keys(out).length ? out : undefined;
+}
+
 function rowToProduct(r: string[], includeInactive = false): Product | null {
-  const [code, name_ar, name_en, category, gender, tier, price, old, sizes, colors, img, dAr, dEn, orders, active, cost, stock] = r;
+  const [code, name_ar, name_en, category, gender, tier, price, old, sizes, colors, img, dAr, dEn, orders, active, cost, stock, colorImgs] = r;
   if (!code || !name_ar) return null;
   const isActive = (active || "TRUE").toUpperCase() === "TRUE";
   if (!isActive && !includeInactive) return null;
@@ -131,6 +145,7 @@ function rowToProduct(r: string[], includeInactive = false): Product | null {
     active: isActive,
     cost_egp: Number(cost) || 0,
     stock_qty: stock === undefined || stock === "" ? null : Number(stock),
+    color_images: parseColorImages(colorImgs),
   };
 }
 
@@ -152,7 +167,7 @@ export async function fetchProductsFromSheet(includeInactive = false): Promise<P
   if (!includeInactive && productsCache && Date.now() - productsCache.at < PRODUCTS_TTL) return productsCache.items;
   try {
     const token = await getAccessToken();
-    const range = encodeURIComponent("Products!A2:Q500");
+    const range = encodeURIComponent("Products!A2:R500");
     const res = await fetch(
       `https://sheets.googleapis.com/v4/spreadsheets/${SHEETS_ID}/values/${range}`,
       { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" }
@@ -204,6 +219,9 @@ async function fetchSheetValues(range: string): Promise<string[][]> {
 
 export interface OrderItemLite {
   code: string;
+  name: string;
+  size: string;
+  color: string;
   qty: number;
   price: number;
 }
@@ -233,9 +251,16 @@ export async function fetchOrdersFromSheet(): Promise<OrderRow[]> {
       .map((r) => {
         let items: OrderItemLite[] = [];
         try {
-          const parsed = JSON.parse(r[9] || "[]") as { code?: string; qty?: number; price?: number }[];
+          const parsed = JSON.parse(r[9] || "[]") as { code?: string; name?: string; size?: string; color?: string; qty?: number; price?: number }[];
           if (Array.isArray(parsed)) {
-            items = parsed.map((i) => ({ code: String(i.code || ""), qty: Number(i.qty) || 0, price: Number(i.price) || 0 }));
+            items = parsed.map((i) => ({
+              code: String(i.code || ""),
+              name: String(i.name || i.code || ""),
+              size: String(i.size || ""),
+              color: String(i.color || ""),
+              qty: Number(i.qty) || 0,
+              price: Number(i.price) || 0,
+            }));
           }
         } catch { /* keep empty */ }
         return {
@@ -311,7 +336,7 @@ export async function appendCustomerToSheet(row: (string | number)[]): Promise<b
   }
 }
 
-/* ---------- Admin product writes (Products tab A:Q) ---------- */
+/* ---------- Admin product writes (Products tab A:R) ---------- */
 
 function productToRow(p: Product): (string | number)[] {
   return [
@@ -319,6 +344,7 @@ function productToRow(p: Product): (string | number)[] {
     p.price_egp, p.old_price_egp ?? "", p.sizes.join("|"), p.colors.join("|"),
     p.image_url, p.description_ar, p.description_en, p.orders_count,
     p.active ? "TRUE" : "FALSE", p.cost_egp, p.stock_qty ?? "",
+    p.color_images ? Object.entries(p.color_images).map(([c, u]) => `${c}=${u}`).join("|") : "",
   ];
 }
 
@@ -335,9 +361,9 @@ async function putSheetValues(range: string, values: (string | number)[][]): Pro
   return res.ok;
 }
 
-/** Raw Products rows (A2:Q) — used by admin writes to locate a product. */
+/** Raw Products rows (A2:R) — used by admin writes to locate a product. */
 async function fetchRawProductRows(): Promise<string[][]> {
-  return fetchSheetValues("Products!A2:Q1000");
+  return fetchSheetValues("Products!A2:R1000");
 }
 
 /** Create or fully update a product row, matched by code. */
@@ -351,9 +377,9 @@ export async function upsertProductInSheet(p: Product): Promise<boolean> {
   try {
     const rows = await fetchRawProductRows();
     const idx = rows.findIndex((r) => r[0] === p.code);
-    if (idx >= 0) { const ok = await putSheetValues(`Products!A${idx + 2}:Q${idx + 2}`, [productToRow(p)]); if (ok) productsCache = null; return ok; }
+    if (idx >= 0) { const ok = await putSheetValues(`Products!A${idx + 2}:R${idx + 2}`, [productToRow(p)]); if (ok) productsCache = null; return ok; }
     const token = await getAccessToken();
-    const range = encodeURIComponent("Products!A:Q");
+    const range = encodeURIComponent("Products!A:R");
     const res = await fetch(
       `https://sheets.googleapis.com/v4/spreadsheets/${SHEETS_ID}/values/${range}:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`,
       {
@@ -417,10 +443,10 @@ export async function deleteProductFromSheet(code: string): Promise<boolean> {
     const rows = await fetchRawProductRows();
     const kept = rows.filter((r) => r[0] && r[0] !== code);
     if (kept.length === rows.filter((r) => r[0]).length) return false;
-    const ok = await putSheetValues(`Products!A2:Q${kept.length + 1}`, kept);
+    const ok = await putSheetValues(`Products!A2:R${kept.length + 1}`, kept);
     if (!ok) return false;
     // clear the now-duplicated trailing row
-    await putSheetValues(`Products!A${kept.length + 2}:Q${kept.length + 2}`, [Array(17).fill("")]);
+    await putSheetValues(`Products!A${kept.length + 2}:R${kept.length + 2}`, [Array(18).fill("")]);
     productsCache = null;
     return true;
   } catch {
@@ -474,6 +500,26 @@ export async function verifyAdminAccess(email: string, passwordHash: unknown): P
   const a = Buffer.from(stored);
   const b = Buffer.from(passwordHash.toLowerCase());
   return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+
+/**
+ * Customer self-service verification (e.g. "My orders"): the caller must
+ * present the exact password hash on file for that email in the Customers
+ * tab. Unlike the admin path there is NO email-only fallback — an email
+ * or a phone number alone never unlocks someone's orders.
+ * Returns the customer's mobile on file (orders are matched by mobile),
+ * or null when verification fails / no account is on file.
+ */
+export async function verifyCustomerAccess(email: string, passwordHash: unknown): Promise<string | null> {
+  if (typeof passwordHash !== "string" || !/^[a-f0-9]{64}$/.test(passwordHash)) return null;
+  const stored = await fetchCustomerPasswordHash(email);
+  if (!stored) return null;
+  const a = Buffer.from(stored);
+  const b = Buffer.from(passwordHash.toLowerCase());
+  if (!(a.length === b.length && crypto.timingSafeEqual(a, b))) return null;
+  const customers = await fetchCustomersFromSheet();
+  const me = customers.find((c) => c.email.trim().toLowerCase() === email.trim().toLowerCase());
+  return me?.mobile || null;
 }
 
 /** Updates the last_login column for an existing customer (bridge only). */

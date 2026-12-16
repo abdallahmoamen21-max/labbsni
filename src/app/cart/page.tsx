@@ -19,9 +19,9 @@ export default function CartPage() {
           <p className="row-between"><span>{t.subtotal}</span><strong>{fmtPrice(subtotal, lang)}</strong></p>
           <p className="row-between muted">
             <span>{t.deliveryFee}</span>
-            <span>{subtotal >= FREE_OVER ? t.freeDelivery : t.deliveryByGov}</span>
+            <span>{subtotal >= FREE_OVER ? t.freeDelivery : t.deliveryChooseGov}</span>
           </p>
-          <p className="row-between"><span>{t.total}</span><strong>{fmtPrice(subtotal, lang)}</strong></p>
+          <p className="row-between"><span>{t.total}</span><strong>{fmtPrice(subtotal, lang)}{subtotal >= FREE_OVER ? "" : ` + ${t.deliveryFee}`}</strong></p>
           <Link href="/checkout" className={`btn-primary w-full center ${cart.length === 0 ? "disabled-link" : ""}`} style={{ display: "block", textAlign: "center", marginTop: 12 }}>
             {t.checkout}
           </Link>

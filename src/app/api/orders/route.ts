@@ -3,6 +3,7 @@ import { appendOrderToSheet, fetchProductsFromSheet } from "@/lib/sheets";
 import { rateLimit, clientKey } from "@/lib/ratelimit";
 import { cleanStr, isEgyptianMobile, sheetSafe, LIMITS } from "@/lib/validation";
 import { GOVERNORATES } from "@/lib/governorates";
+import { deliveryFeeFor } from "@/lib/delivery";
 import type { OrderPayload } from "@/lib/types";
 
 export const runtime = "nodejs";
@@ -68,6 +69,14 @@ export async function POST(req: Request) {
     });
   }
 
+  // Delivery is priced on the server too (same table the checkout
+  // shows), so the total stored in the Sheet and returned to the
+  // customer is the final amount they pay — items + delivery.
+  const freeOver = Number(process.env.NEXT_PUBLIC_FREE_DELIVERY_OVER || 2000);
+  const delivery = deliveryFeeFor(governorate, total, freeOver) ?? 0;
+  const subtotal = total;
+  total = subtotal + delivery;
+
   const orderId = `LB-${Date.now().toString(36).toUpperCase()}`;
   const row = [
     orderId,
@@ -87,5 +96,5 @@ export async function POST(req: Request) {
   const savedToSheet = await appendOrderToSheet(row);
   // Graceful no-op success when Sheets credentials aren't configured yet:
   // the order still reaches the store through the WhatsApp confirmation.
-  return NextResponse.json({ ok: true, orderId, savedToSheet, total_egp: total });
+  return NextResponse.json({ ok: true, orderId, savedToSheet, total_egp: total, subtotal_egp: subtotal, delivery_egp: delivery });
 }

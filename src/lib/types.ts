@@ -20,6 +20,10 @@ export interface Product {
   active: boolean;
   cost_egp: number;
   stock_qty: number | null;
+  /** Optional per-colour photos, keyed by the exact colour name.
+   *  Sheet column R format: "أسود=https://…|بيج=https://…".
+   *  When a colour has a photo here, the product viewer switches to it. */
+  color_images?: Record<string, string>;
 }
 
 export interface CartItem {
@@ -46,5 +50,19 @@ export interface OrderPayload {
   address: string;
   notes: string;
   items: { code: string; name: string; size: string; color: string; qty: number; price: number }[];
+  /** Final total the customer pays: items + delivery. The server
+   *  recomputes it from the live catalog + delivery table. */
   total_egp: number;
+  subtotal_egp?: number;
+  delivery_egp?: number;
+}
+
+/** One order as shown on the customer's "My orders" page. */
+export interface MyOrder {
+  id: string;
+  date: string;
+  governorate: string;
+  total: number;
+  status: string;
+  items: { code: string; name: string; size: string; color: string; qty: number; price: number }[];
 }

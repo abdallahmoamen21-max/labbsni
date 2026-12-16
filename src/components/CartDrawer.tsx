@@ -68,7 +68,7 @@ export default function CartDrawer() {
         <CartLines compact />
         <div className="drawer-foot">
           <p className="row-between"><span>{t.subtotal}</span><strong>{fmtPrice(subtotal, lang)}</strong></p>
-          <p className="row-between muted"><span>{t.deliveryFee}</span><span>{subtotal >= FREE_OVER ? t.freeDelivery : t.deliveryByGov}</span></p>
+          <p className="row-between muted"><span>{t.deliveryFee}</span><span>{subtotal >= FREE_OVER ? t.freeDelivery : t.deliveryChooseGov}</span></p>
           <button
             className="btn-primary w-full"
             disabled={cart.length === 0}

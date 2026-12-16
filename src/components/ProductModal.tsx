@@ -26,7 +26,16 @@ export default function ProductModal() {
     return () => window.removeEventListener("keydown", onKey);
   }, [setOpenProduct]);
 
-  const gallery = useMemo(() => (p ? productGallery(p) : []), [p]);
+  const baseGallery = useMemo(() => (p ? productGallery(p) : []), [p]);
+  // Per-colour photo (Sheet column R): when the chosen colour has its
+  // own photo it becomes the main image; otherwise the main photo stays.
+  const colorImg = p && color ? p.color_images?.[color] : undefined;
+  const gallery = useMemo(() => {
+    if (!colorImg) return baseGallery;
+    const sep = colorImg.includes("?") ? "&" : "?";
+    const sized = `${colorImg}${sep}auto=format&fit=crop&w=900&q=80`;
+    return [sized, ...baseGallery.filter((g) => !g.startsWith(colorImg))];
+  }, [baseGallery, colorImg]);
   if (!p) return null;
 
   const name = lang === "ar" ? p.name_ar : p.name_en;
@@ -80,7 +89,7 @@ export default function ProductModal() {
           <label className="opt-label">{t.color}</label>
           <div className="opt-row">
             {p.colors.map((c) => (
-              <button key={c} className={`opt${color === c ? " active" : ""}`} onClick={() => setColor(c)}>{c}</button>
+              <button key={c} className={`opt${color === c ? " active" : ""}`} onClick={() => { setColor(c); setImgIdx(0); }}>{c}</button>
             ))}
           </div>
 

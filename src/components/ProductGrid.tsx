@@ -94,7 +94,9 @@ export default function ProductGrid({ query }: { query: string }) {
         </select>
       </div>
 
-      <p className="results-count">{filtered.length} {t.results}</p>
+      <p className="results-count" aria-live="polite">
+        {loadingProducts ? t.loading : `${filtered.length} ${t.results}`}
+      </p>
 
       {loadingProducts ? (
         <div className="grid" aria-busy="true">
