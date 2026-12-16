@@ -5,13 +5,15 @@ import { FREE_OVER, useStore } from "@/lib/store";
 import { fmtPrice } from "@/lib/i18n";
 
 export function FreeDeliveryBar() {
-  const { subtotal, t, lang } = useStore();
+  const { subtotal, loadingProducts, t, lang } = useStore();
   const pct = Math.min(100, Math.round((subtotal / FREE_OVER) * 100));
   const remaining = FREE_OVER - subtotal;
   return (
     <div className="free-bar-wrap">
       <p className="free-bar-text">
-        {remaining > 0 ? (
+        {loadingProducts ? (
+          <>{t.loading}</>
+        ) : remaining > 0 ? (
           <>{t.remainingFree} <strong>{fmtPrice(remaining, lang)}</strong> {t.forFreeDelivery}</>
         ) : (
           <>{t.gotFreeDelivery}</>

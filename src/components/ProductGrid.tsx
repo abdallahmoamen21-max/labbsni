@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { useStore } from "@/lib/store";
+import { fmtNum } from "@/lib/i18n";
 import type { Category, Gender, Tier } from "@/lib/types";
 import ProductCard from "./ProductCard";
 import Reveal from "./Reveal";
@@ -95,7 +96,7 @@ export default function ProductGrid({ query }: { query: string }) {
       </div>
 
       <p className="results-count" aria-live="polite">
-        {loadingProducts ? t.loading : `${filtered.length} ${t.results}`}
+        {loadingProducts ? t.loading : `${fmtNum(filtered.length, lang)} ${t.results}`}
       </p>
 
       {loadingProducts ? (

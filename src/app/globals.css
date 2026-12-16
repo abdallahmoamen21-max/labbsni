@@ -651,7 +651,8 @@ a.social-tile:active { transform: scale(0.98); }
 }
 
 /* ---------- scroll anchors clear the sticky floating header ---------- */
-#products, #categories { scroll-margin-top: 100px; }
+#products, #categories { scroll-margin-top: 124px; }
+html { scroll-padding-top: 124px; }
 
 /* admin tables (the only tables on the site): finger-sized row controls */
 .page-wrap table input[type="checkbox"] { width: 24px; height: 24px; accent-color: var(--accent); }
@@ -706,7 +707,7 @@ a.social-tile:active { transform: scale(0.98); }
      in a 48px row with 40px buttons) */
   .qty-row button { width: 44px; height: 44px; }
   .qty-row.small { padding: 4px 8px; }
-  .qty-row.small button { width: 40px; height: 40px; }
+  .qty-row.small button { width: 44px; height: 44px; }
   /* cart lines wrap: image + info on the first row, stepper + remove
      drop to their own row instead of crushing the product name */
   .cart-line { flex-wrap: wrap; }

@@ -382,3 +382,8 @@ export function fmtPrice(n: number, lang: Lang): string {
   const s = n.toLocaleString(lang === "ar" ? "ar-EG" : "en-EG");
   return lang === "ar" ? `${s} ج.م` : `EGP ${s}`;
 }
+
+/** Plain number in the same digit style as prices (Arabic-Indic for ar). */
+export function fmtNum(n: number, lang: Lang): string {
+  return n.toLocaleString(lang === "ar" ? "ar-EG" : "en-EG");
+}

@@ -236,7 +236,7 @@ export default function CheckoutPage() {
             <textarea value={notes} onChange={(e) => setNotes(e.target.value)} disabled={disabled} maxLength={500} rows={2} />
           </div>
           {err && <p className="form-err">{err}</p>}
-          <button className="btn-primary w-full checkout-submit" onClick={submit} disabled={sending || loadingProducts}>
+          <button className="btn-primary w-full checkout-submit" onClick={submit} disabled={sending || loadingProducts || !user}>
             {sending || loadingProducts ? t.loading : t.confirmOrder}
           </button>
         </div>
@@ -246,20 +246,32 @@ export default function CheckoutPage() {
           <FreeDeliveryBar />
           <CartLines compact />
           <p className="row-between" style={{ marginTop: 12 }}>
-            <span>{t.subtotal}</span><strong>{fmtPrice(subtotal, lang)}</strong>
+            <span>{t.subtotal}</span><strong>{loadingProducts ? "…" : fmtPrice(subtotal, lang)}</strong>
           </p>
           <p className="row-between muted">
             <span>{t.deliveryFee}</span>
             <span>
-              {deliveryFee === null
-                ? t.deliveryChooseGov
-                : deliveryFee === 0
-                  ? t.freeDelivery
-                  : fmtPrice(deliveryFee, lang)}
+              {loadingProducts
+                ? "…"
+                : deliveryFee === null
+                  ? t.deliveryChooseGov
+                  : deliveryFee === 0
+                    ? t.freeDelivery
+                    : fmtPrice(deliveryFee, lang)}
             </span>
           </p>
           <p className="row-between">
-            <span>{t.total}</span><strong>{fmtPrice(grandTotal, lang)}</strong>
+            <span>{t.total}</span>
+            <strong>
+              {loadingProducts ? (
+                "…"
+              ) : (
+                <>
+                  <bdi>{fmtPrice(grandTotal, lang)}</bdi>
+                  {deliveryFee === null ? <bdi>{` + ${t.deliveryFee}`}</bdi> : null}
+                </>
+              )}
+            </strong>
           </p>
         </div>
       </div>

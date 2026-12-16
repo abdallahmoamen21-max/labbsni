@@ -5,6 +5,7 @@ import Tagline from "@/components/Tagline";
 import ProductGrid from "@/components/ProductGrid";
 import Reveal from "@/components/Reveal";
 import { useStore } from "@/lib/store";
+import { fmtNum } from "@/lib/i18n";
 import type { Category } from "@/lib/types";
 
 const CAT_IMAGES: Record<Category, string> = {
@@ -15,7 +16,7 @@ const CAT_IMAGES: Record<Category, string> = {
 
 export default function HomePage() {
   const [query, setQuery] = useState("");
-  const { products, t } = useStore();
+  const { products, loadingProducts, t, lang } = useStore();
 
   const goCategory = (cat: Category) => {
     const qs = `?cat=${cat}`;
@@ -40,7 +41,7 @@ export default function HomePage() {
                 <img src={CAT_IMAGES[cat]} alt={t[`cat_${cat}` as "cat_tops"]} loading="lazy" />
                 <span className="cat-label">
                   {t[`cat_${cat}` as "cat_tops"]}
-                  <small>{products.filter((p) => p.category === cat).length} {t.catCardSub}</small>
+                  <small>{loadingProducts ? "…" : `${fmtNum(products.filter((p) => p.category === cat).length, lang)} ${t.catCardSub}`}</small>
                 </span>
               </button>
             </Reveal>
